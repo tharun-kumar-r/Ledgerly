@@ -72,6 +72,7 @@ If you clone or fork this repository, follow these steps to connect the app to y
    ```text
    app/google-services.json
    ```
+   *(For public repository safety, `app/google-services.json` is listed in `.gitignore`. A sanitized template is committed at `app/google-services.json.example` for reference and secretless CI builds.)*
 3. Verify the file contains:
    - Your Android package (`com.teraglob.ledgerly`) with an Android OAuth client (`"client_type": 1`).
    - A Web OAuth client (`"client_type": 3`) in `oauth_client`. The Google Services Gradle plugin uses this entry to auto-generate `R.string.default_web_client_id`, which `CredentialManager` requires for Google Sign-In.
@@ -101,6 +102,14 @@ Because Ledgerly stores each user's vault in their own Google Drive App Data fol
 4. Under **APIs & Services → Credentials** (or **Clients**), confirm you have:
    - **Android OAuth 2.0 Client ID** matching `com.teraglob.ledgerly` + each SHA-1 (debug, upload, and Play App Signing).
    - **Web application OAuth 2.0 Client ID** matching the `"client_type": 3` client in `app/google-services.json`.
+
+> **Fixing `"Access blocked: App has not completed the Google verification process"`:**
+> This screen appears when requesting the `drive.appdata` OAuth scope if your Google Cloud OAuth Consent Screen is either:
+> - **In Testing** and the signed-in email is not listed under **Google Auth Platform → Audience → Test users**, **OR**
+> - **In Production** without having completed **Google OAuth App Verification** for `https://www.googleapis.com/auth/drive.appdata`.
+>
+> **For testing now:** Keep **Publishing status** set to **Testing** and add your Google account(s) under **Audience → Test users**.
+> **For public release:** Complete **Google Auth Platform → Verification Center** (Privacy Policy URL, authorized domain, scope justification, and demo video) before publishing to **In production**.
 
 ---
 
@@ -187,6 +196,37 @@ This repository includes `.github/workflows/publish-apk.yml`, a manual (`workflo
      - `RELEASE_KEYSTORE_BASE64` — Base64 string of `my-upload-key.jks`
      - `RELEASE_STORE_PASSWORD` — Keystore password
      - `RELEASE_KEY_PASSWORD` — Key password for alias `upload`
-     - `GOOGLE_SERVICES_JSON_BASE64` *(optional if `app/google-services.json` is not committed)* — Base64 string of `app/google-services.json`
+     - `GOOGLE_SERVICES_JSON_BASE64` *(required when `app/google-services.json` is gitignored in a public repo)* — Base64 string of `app/google-services.json`
 4. To publish an APK: open **Actions → Publish Signed APK (Admin Only) → Run workflow**, enter a `release_tag` (e.g. `v1.0.0`), and approve the `release-admin` deployment if prompted.
+
+---
+
+## Public Repository Configuration & Security Checklist
+
+This repository is pre-configured to stay safe when set to **Public** on GitHub:
+
+### Included Repository Safeguards
+- **`.gitignore`:** Excludes `app/google-services.json`, `*.jks`, `*.keystore`, `*.p12`, `.env`, `.env.*` (keeping `.env.example`), `*.apk`, and `*.aab`.
+- **`app/google-services.json.example`:** Placeholder Firebase config so contributors and CI can run unit tests/debug builds with zero real credentials.
+- **`.github/workflows/ci.yml`:** Runs unit tests and debug APK assembly on pushes/PRs using read-only `contents: read` permissions and zero secrets (so external forks/PRs cannot access secrets).
+- **`.github/workflows/publish-apk.yml`:** Manual `workflow_dispatch`-only workflow enforcing `admin` collaborator permission + the protected `release-admin` Environment.
+- **`.github/dependabot.yml` & `SECURITY.md`:** Weekly Gradle/Actions dependency updates and private vulnerability reporting guidelines.
+
+### Recommended GitHub Settings Before Making Repo Public
+1. **Untrack `app/google-services.json` if previously committed:**
+   ```bash
+   git rm --cached app/google-services.json
+   git commit -m "chore: stop tracking google-services.json for public repo"
+   ```
+   *(If you already pushed a private `google-services.json` or keystore in earlier Git history, rotate to a fresh Firebase project / keystore or rewrite Git history before switching visibility to Public.)*
+2. **Protect `main` (Settings → Branches → Add branch protection rule):**
+   - Enable **Require a pull request before merging** and **Require approvals**.
+   - Enable **Require status checks to pass before merging** and select `Unit Tests & Debug Build` (`ci.yml`).
+   - Disable force pushes and deletions.
+3. **Restrict `release-admin` Environment (Settings → Environments → `release-admin`):**
+   - Add **Required reviewers** (admin accounts only).
+   - Set **Deployment branches and tags** to **Selected branches and tags** → `main` only.
+4. **Enable Security Features (Settings → Code security and analysis):**
+   - Enable **Private vulnerability reporting**, **Dependabot alerts**, **Secret scanning**, and **Push protection**.
+   - Under **Settings → Actions → General**, set **Fork pull request workflows from outside collaborators** to require approval.
 

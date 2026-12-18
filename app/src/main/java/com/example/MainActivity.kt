@@ -145,16 +145,20 @@ private fun LedgerlyRoot(
         }
       }
 
-      fun triggerDriveAuthAndSync(isInitial: Boolean) {
+      fun triggerDriveAuthAndSync(isInitial: Boolean, promptIfNeeded: Boolean) {
         scope.launch {
           when (val authRes = requestDriveAppDataAuthorization(context)) {
             is DriveAuthorizationResult.Authorized -> {
               ledgerViewModel.syncWithDriveToken(authRes.accessToken, isInitialSync = isInitial)
             }
             is DriveAuthorizationResult.NeedsConsent -> {
-              driveConsentLauncher.launch(
-                IntentSenderRequest.Builder(authRes.pendingIntent.intentSender).build(),
-              )
+              if (promptIfNeeded) {
+                driveConsentLauncher.launch(
+                  IntentSenderRequest.Builder(authRes.pendingIntent.intentSender).build(),
+                )
+              } else {
+                ledgerViewModel.onDriveConsentDeclined()
+              }
             }
             is DriveAuthorizationResult.Error -> {
               ledgerViewModel.onDriveConsentDeclined()
@@ -164,14 +168,14 @@ private fun LedgerlyRoot(
       }
 
       LaunchedEffect(user.uid) {
-        triggerDriveAuthAndSync(isInitial = true)
+        triggerDriveAuthAndSync(isInitial = true, promptIfNeeded = false)
       }
 
       LedgerlyApp(
         viewModel = ledgerViewModel,
         isDarkTheme = isDarkTheme,
         onToggleDarkMode = onToggleDarkMode,
-        onRequestDriveSync = { triggerDriveAuthAndSync(isInitial = false) },
+        onRequestDriveSync = { triggerDriveAuthAndSync(isInitial = false, promptIfNeeded = true) },
         onSignOutGoogle = {
           signOutFromGoogle(
             credentialManager = credentialManager,

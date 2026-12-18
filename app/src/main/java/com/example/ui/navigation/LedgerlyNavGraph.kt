@@ -395,6 +395,11 @@ fun LedgerlyApp(
       )
     }
 
-    LedgerlyToast(message = toastMessage)
+    LedgerlyToast(
+      message = toastMessage,
+      modifier = Modifier
+        .align(Alignment.BottomCenter)
+        .padding(bottom = if (showBottomBar) 96.dp else 0.dp),
+    )
   }
 }

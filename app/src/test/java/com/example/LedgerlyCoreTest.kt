@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -353,5 +354,27 @@ class LedgerlyCoreTest {
     assertTrue(ignoreBounds.left > cardBounds.left + (cardBounds.width * 0.25f))
     assertTrue(confirmBounds.right <= cardBounds.right)
     assertTrue(confirmBounds.width < cardBounds.width * 0.30f)
+  }
+
+  @Test
+  fun `ledgerly toast displays at bottom of screen`() {
+    composeRule.setContent {
+      LedgerlyTheme {
+        Box(
+          modifier = Modifier
+            .size(width = 412.dp, height = 915.dp)
+            .testTag("toast_container"),
+        ) {
+          com.example.ui.components.LedgerlyToast(
+            message = "Transaction saved",
+            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+          )
+        }
+      }
+    }
+
+    val containerBounds = composeRule.onNodeWithTag("toast_container").fetchSemanticsNode().boundsInRoot
+    val toastBounds = composeRule.onNodeWithTag("ledgerly_toast").fetchSemanticsNode().boundsInRoot
+    assertTrue(toastBounds.top > containerBounds.top + (containerBounds.height * 0.7f))
   }
 }

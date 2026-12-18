@@ -9,9 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LedgerlyTheme
 
@@ -33,17 +35,20 @@ fun LedgerlyToast(
   Box(
     modifier = modifier
       .fillMaxWidth()
-      .statusBarsPadding()
+      .navigationBarsPadding()
+      .imePadding()
       .padding(horizontal = 16.dp, vertical = 12.dp),
-    contentAlignment = Alignment.TopCenter,
+    contentAlignment = Alignment.BottomCenter,
   ) {
     AnimatedVisibility(
       visible = message != null,
-      enter = fadeIn() + slideInVertically { -it },
-      exit = fadeOut() + slideOutVertically { -it },
+      enter = fadeIn() + slideInVertically { it },
+      exit = fadeOut() + slideOutVertically { it },
     ) {
       Surface(
-        modifier = Modifier.widthIn(max = 400.dp),
+        modifier = Modifier
+          .widthIn(max = 400.dp)
+          .testTag("ledgerly_toast"),
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
         shape = MaterialTheme.shapes.medium,

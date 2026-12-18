@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset PIN — Ledgerly</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a3fa54abd4a502f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'credit': '#15803D',
+        'on-credit': '#FFFFFF',
+        'credit-container': '#DCFCE7',
+        'on-credit-container': '#14532D',
+        'debit': '#B91C1C',
+        'on-debit': '#FFFFFF',
+        'debit-container': '#FEE2E2',
+        'on-debit-container': '#7F1D1D',
+        'light-primary': '#9CE800',
+        'light-on-primary': '#0F172A',
+        'light-primary-container': '#86C900',
+        'light-on-primary-container': '#0F172A',
+        'light-secondary': '#111827',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F3F4F6',
+        'light-on-secondary-container': '#111827',
+        'light-tertiary': '#2C1500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#4A2700',
+        'light-on-tertiary-container': '#FFDCC0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#111827',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F3F4F6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F7F9',
+        'light-surface-container': '#EEF0F4',
+        'light-surface-container-high': '#E5E7EB',
+        'light-surface-container-highest': '#D1D5DB',
+        'light-on-surface': '#111827',
+        'light-surface-variant': '#F3F4F6',
+        'light-on-surface-variant': '#6A707E',
+        'light-outline': '#9CA3AF',
+        'light-outline-variant': '#E5E7EB',
+        'light-inverse-surface': '#111827',
+        'light-inverse-on-surface': '#F9FAFB',
+        'light-inverse-primary': '#9CE800',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B6C4FC',
+        'dark-on-primary': '#1F2E5C',
+        'dark-primary-container': '#1E2D5B',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#C1C5DE',
+        'dark-on-secondary': '#2B3043',
+        'dark-secondary-container': '#41465A',
+        'dark-on-secondary-container': '#DDE1FA',
+        'dark-tertiary': '#F6BB86',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#4A2700',
+        'dark-on-tertiary-container': '#FFDCC0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E2E6',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#131316',
+        'dark-surface-bright': '#39393D',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1F',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E4E2E6',
+        'dark-surface-variant': '#45464F',
+        'dark-on-surface-variant': '#C6C6D0',
+        'dark-outline': '#8F909A',
+        'dark-outline-variant': '#45464F',
+        'dark-inverse-surface': '#E4E2E6',
+        'dark-inverse-on-surface': '#303034',
+        'dark-inverse-primary': '#4E5C8D',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-light-surface flex flex-col px-page-margin py-gutter-lg">
+
+    <!-- Task Flow Header with Back Button -->
+    <header class="flex items-center gap-gutter-sm mb-gutter-lg">
+      <a href="#account" aria-label="Back to account" class="w-10 h-10 rounded-full bg-light-surface-container-lowest shadow-sm inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <div>
+        <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Reset PIN</h1>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Update your personal security PIN</p>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-sm">
+        <form id="reset-pin-form" class="flex flex-col gap-gutter-md" novalidate>
+
+          <!-- Current PIN -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Current PIN</span>
+            <div class="relative flex items-center">
+              <input id="curr-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter current PIN" class="w-full rounded-md border-0 bg-light-surface-container-low px-3.5 py-2.5 pr-11 font-mono text-mono-md text-light-on-surface tracking-widest placeholder:font-body placeholder:tracking-normal focus:ring-2 focus:ring-light-primary/25">
+              <button type="button" data-toggle="curr-pin" aria-label="Show current PIN" class="absolute right-2 w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility_off</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- New PIN -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">New PIN</span>
+            <div class="relative flex items-center">
+              <input id="new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="4 to 6 digit PIN" class="w-full rounded-md border-0 bg-light-surface-container-low px-3.5 py-2.5 pr-11 font-mono text-mono-md text-light-on-surface tracking-widest placeholder:font-body placeholder:tracking-normal focus:ring-2 focus:ring-light-primary/25">
+              <button type="button" data-toggle="new-pin" aria-label="Show new PIN" class="absolute right-2 w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility_off</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- Confirm New PIN -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Confirm New PIN</span>
+            <div class="relative flex items-center">
+              <input id="confirm-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Re-enter new PIN" class="w-full rounded-md border-0 bg-light-surface-container-low px-3.5 py-2.5 pr-11 font-mono text-mono-md text-light-on-surface tracking-widest placeholder:font-body placeholder:tracking-normal focus:ring-2 focus:ring-light-primary/25">
+              <button type="button" data-toggle="confirm-new-pin" aria-label="Show confirm PIN" class="absolute right-2 w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility_off</span>
+              </button>
+            </div>
+          </label>
+
+          <div id="reset-error" hidden role="alert" class="rounded-lg bg-light-error-container text-light-on-error-container px-3.5 py-2.5 flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+            <span id="reset-error-text" class="font-body text-body-sm" data-design-text-token="body-sm">Check your PIN entries.</span>
+          </div>
+
+          <div id="reset-success" hidden role="status" class="rounded-lg bg-credit-container text-on-credit-container px-3.5 py-2.5 flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">PIN updated securely.</span>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 mt-gutter-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            <span data-design-text-token="label-lg">Update PIN</span>
+          </button>
+        </form>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('[data-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-toggle'));
+          const icon = btn.querySelector('span');
+          const show = target.type === 'password';
+          target.type = show ? 'text' : 'password';
+          icon.textContent = show ? 'visibility' : 'visibility_off';
+        });
+      });
+
+      ['curr-pin', 'new-pin', 'confirm-new-pin'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 6); });
+      });
+
+      document.getElementById('reset-pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const curr = document.getElementById('curr-pin').value;
+        const np = document.getElementById('new-pin').value;
+        const cp = document.getElementById('confirm-new-pin').value;
+        const err = document.getElementById('reset-error');
+        const errText = document.getElementById('reset-error-text');
+        const ok = document.getElementById('reset-success');
+
+        err.hidden = true;
+        ok.hidden = true;
+
+        if (!/^\d{4,6}$/.test(curr)) {
+          errText.textContent = 'Enter your current 4 to 6 digit PIN.';
+          err.hidden = false;
+          return;
+        }
+        if (!/^\d{4,6}$/.test(np)) {
+          errText.textContent = 'New PIN must be 4 to 6 digits.';
+          err.hidden = false;
+          return;
+        }
+        if (np !== cp) {
+          errText.textContent = 'New PINs do not match.';
+          err.hidden = false;
+          return;
+        }
+        ok.hidden = false;
+      });
+    })();
+  </script>
+
+
+</body></html>

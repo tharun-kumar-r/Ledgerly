@@ -1,0 +1,227 @@
+<resources>
+    <string name="app_name">Ledgerly</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_import_sms">Import SMS</string>
+    <string name="nav_account">Account</string>
+    <string name="cd_add_manual_transaction">Add manual transaction</string>
+    <string name="cd_edit_transaction">Edit %1$s</string>
+
+    <!-- Home Dashboard -->
+    <string name="personal_ledger">Personal Ledger</string>
+    <string name="hello_user">Hello, %1$s</string>
+    <string name="cd_account_profile">Account profile</string>
+    <string name="overall_balance">Overall Balance</string>
+    <string name="status_positive">Positive</string>
+    <string name="status_negative">Negative</string>
+    <string name="balance_masked">₹ ••••••</string>
+    <string name="balance_subtitle">Calculated from your saved credit and debit entries</string>
+    <string name="cd_show_balance">Show overall balance</string>
+    <string name="cd_hide_balance">Hide overall balance</string>
+    <string name="import_expenses_from_messages">Import Expenses From Messages</string>
+    <string name="add_manual_entry">Add Manual Entry</string>
+    <string name="financial_summary">Financial Summary</string>
+    <string name="filter_this_month">This Month</string>
+    <string name="filter_last_month">Last Month</string>
+    <string name="filter_last_3_months">Last 3 Months</string>
+    <string name="filter_custom_range">Custom Date Range</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_yesterday">Yesterday</string>
+    <string name="filter_this_week">This Week</string>
+    <string name="filter_custom">Custom Range</string>
+    <string name="date_from">From</string>
+    <string name="date_to">To</string>
+    <string name="earned_label">Earned</string>
+    <string name="spent_label">Spent</string>
+    <string name="recent_activity">Recent Activity</string>
+    <string name="view_all">View all</string>
+    <string name="no_recent_activity">No entries yet. Tap + to add one.</string>
+
+    <!-- Transactions -->
+    <string name="ledger_history">Ledger History</string>
+    <string name="transactions_title">Transactions</string>
+    <string name="monthly_comparison">Monthly Comparison</string>
+    <string name="this_month_credit">This Month Credit</string>
+    <string name="this_month_debit">This Month Debit</string>
+    <string name="last_month_credit">Last Month Credit</string>
+    <string name="last_month_debit">Last Month Debit</string>
+    <string name="delta_vs_last_mo">%1$s%% vs last mo</string>
+    <string name="entries_heading">Entries</string>
+    <string name="items_count_singular">%1$d item</string>
+    <string name="items_count_plural">%1$d items</string>
+    <string name="no_transactions_title">No transactions found</string>
+    <string name="no_transactions_subtitle">Try another date filter or tap + to record a new entry.</string>
+
+    <!-- Add / Edit Transaction -->
+    <string name="cd_go_back">Go back</string>
+    <string name="add_transaction_title">Add Transaction</string>
+    <string name="edit_transaction_title">Edit Transaction</string>
+    <string name="sms_edit_transaction_title">Edit &amp; Confirm SMS</string>
+    <string name="mode_manual_entry">Manual Entry</string>
+    <string name="mode_edit_entry">Edit Entry</string>
+    <string name="mode_sms_edit">SMS Edit</string>
+    <string name="transaction_type_label">Transaction Type</string>
+    <string name="credit_plus">Credit (+)</string>
+    <string name="debit_minus">Debit (-)</string>
+    <string name="amount_label">Amount</string>
+    <string name="rupee_symbol">₹</string>
+    <string name="transaction_name_label">Transaction Name</string>
+    <string name="transaction_name_placeholder">e.g. Shopping, Salary, Electricity Bill</string>
+    <string name="date_label">Date</string>
+    <string name="time_label">Time</string>
+    <string name="note_optional_label">Note (Optional)</string>
+    <string name="note_placeholder">Add a short note or reference</string>
+    <string name="tx_form_error">Please enter a valid transaction name and amount.</string>
+    <string name="save_transaction_btn">Save Transaction</string>
+    <string name="update_transaction_btn">Update Transaction</string>
+    <string name="save_and_confirm_btn">Save and Confirm</string>
+    <string name="cancel_btn">Cancel</string>
+    <string name="delete_transaction_cd">Delete transaction</string>
+    <string name="toast_transaction_saved">Transaction saved</string>
+    <string name="toast_transaction_updated">Transaction updated</string>
+    <string name="toast_transaction_deleted">Transaction deleted</string>
+    <string name="toast_sms_edited_confirmed">Edited SMS transaction saved &amp; confirmed</string>
+
+    <!-- Import SMS -->
+    <string name="message_scanner_subtitle">Message Scanner</string>
+    <string name="import_sms_title">Import SMS</string>
+    <string name="scan_btn">Scan</string>
+    <string name="sms_permission_active_strip">SMS permission active · Duplicates auto-skipped</string>
+    <string name="sms_permission_prompt_strip">Tap to allow SMS read · Duplicates auto-skipped</string>
+    <string name="badge_credit">Credit</string>
+    <string name="badge_debit">Debit</string>
+    <string name="sms_ignore_btn">Ignore</string>
+    <string name="sms_edit_btn">Edit</string>
+    <string name="sms_confirm_btn">Confirm</string>
+    <string name="sms_all_caught_up">All caught up</string>
+    <string name="sms_empty_subtitle">No pending financial SMS messages to review. Tap Scan to check again.</string>
+    <string name="toast_sms_confirmed">Transaction confirmed &amp; added to ledger</string>
+    <string name="toast_sms_ignored">Message ignored and hidden from future scans</string>
+    <string name="toast_scan_no_new">Scan complete — no new duplicates found</string>
+    <string name="toast_scan_found_new">Scan complete — %1$d new SMS transaction(s) found</string>
+
+    <!-- Account -->
+    <string name="profile_preferences_subtitle">Profile &amp; Preferences</string>
+    <string name="account_title">Account</string>
+    <string name="personal_ledger_pin_protected">Personal Ledger · PIN Protected</string>
+    <string name="edit_btn">Edit</string>
+    <string name="full_name_label">Full Name</string>
+    <string name="save_name_btn">Save Name</string>
+    <string name="security_heading">Security</string>
+    <string name="change_or_reset_pin">Change or Reset PIN</string>
+    <string name="hide_balance_by_default">Hide Balance by Default</string>
+    <string name="hide_balance_subtitle">Mask ₹ amount when opening Home</string>
+    <string name="preferences_heading">Preferences</string>
+    <string name="currency_label">Currency</string>
+    <string name="currency_inr">INR (₹)</string>
+    <string name="sms_read_permission_label">SMS Read Permission</string>
+    <string name="sms_read_permission_subtitle">Used only to detect bank alerts</string>
+    <string name="permission_granted">Granted</string>
+    <string name="permission_grant_action">Allow</string>
+    <string name="about_ledgerly">About Ledgerly</string>
+    <string name="app_version">v1.0.0</string>
+    <string name="lock_application_btn">Lock Application</string>
+    <string name="toast_profile_updated">Profile updated</string>
+    <string name="toast_app_locked">App locked — returning to PIN Sign In</string>
+
+    <!-- PIN Sign In -->
+    <string name="welcome_back">Welcome back</string>
+    <string name="enter_pin_subtitle">Enter your %1$d-digit PIN to unlock Ledgerly</string>
+    <string name="cd_show_pin">Show PIN</string>
+    <string name="cd_hide_pin">Hide PIN</string>
+    <string name="incorrect_pin_error">Incorrect PIN. Try 1234 or your saved PIN.</string>
+    <string name="pin_unlocked_success">Unlocked! Opening Dashboard...</string>
+    <string name="keypad_clear">Clear</string>
+    <string name="cd_backspace">Delete last digit</string>
+    <string name="forgot_or_reset_pin">Forgot or Reset PIN?</string>
+    <string name="create_new_account">Create new account</string>
+
+    <!-- Sign Up -->
+    <string name="create_account_title">Create your account</string>
+    <string name="create_account_subtitle">Set up your name, email, and personal PIN to keep your ledger private.</string>
+    <string name="full_name_placeholder">e.g. Aarav Mehta</string>
+    <string name="email_label">Email Address</string>
+    <string name="email_placeholder">e.g. aarav@example.com</string>
+    <string name="email_helper_text">Used automatically when sending Excel reports to your email.</string>
+    <string name="email_not_set">No email added · Tap Edit to add</string>
+    <string name="save_profile_btn">Save Profile</string>
+    <string name="create_pin_label">Create PIN</string>
+    <string name="pin_placeholder">4 to 6 digit PIN</string>
+    <string name="pin_helper_text">Use 4 to 6 digits. Stored securely as a salted hash.</string>
+    <string name="confirm_pin_label">Confirm PIN</string>
+    <string name="confirm_pin_placeholder">Re-enter your PIN</string>
+    <string name="signup_name_error">Please enter your full name.</string>
+    <string name="signup_email_error">Please enter a valid email address.</string>
+    <string name="signup_pin_length_error">Create a numeric PIN between 4 and 6 digits.</string>
+    <string name="signup_pin_mismatch_error">PINs do not match. Please re-enter.</string>
+    <string name="signup_success_msg">Account created. Opening Dashboard...</string>
+    <string name="create_account_btn">Create Account</string>
+    <string name="device_privacy_note">Your financial data stays private on this device.</string>
+    <string name="already_have_account">Already have an account? Sign in</string>
+
+    <!-- Reset PIN -->
+    <string name="reset_pin_title">Reset PIN</string>
+    <string name="reset_pin_subtitle">Update your personal security PIN</string>
+    <string name="current_pin_label">Current PIN</string>
+    <string name="current_pin_placeholder">Enter current PIN</string>
+    <string name="new_pin_label">New PIN</string>
+    <string name="confirm_new_pin_label">Confirm New PIN</string>
+    <string name="confirm_new_pin_placeholder">Re-enter new PIN</string>
+    <string name="reset_curr_pin_format_error">Enter your current 4 to 6 digit PIN.</string>
+    <string name="reset_curr_pin_wrong_error">Current PIN is incorrect.</string>
+    <string name="reset_new_pin_format_error">New PIN must be 4 to 6 digits.</string>
+    <string name="reset_pin_mismatch_error">New PINs do not match.</string>
+    <string name="reset_pin_success">PIN updated securely.</string>
+    <string name="update_pin_btn">Update PIN</string>
+
+    <!-- Export & Email -->
+    <string name="export_btn">Export</string>
+    <string name="export_ledger_title">Export Ledger</string>
+    <string name="export_ledger_subtitle">Download an Excel (.xlsx) workbook or send it to your email.</string>
+    <string name="export_account_row_title">Export Excel &amp; Email Report</string>
+    <string name="export_account_row_subtitle">Save .xlsx spreadsheet or email attachment</string>
+    <string name="export_scope_label">Transactions to Include</string>
+    <string name="export_scope_filtered">Current Filter (%1$d)</string>
+    <string name="export_scope_all">All Entries (%1$d)</string>
+    <string name="export_excel_section">Excel Spreadsheet (.xlsx)</string>
+    <string name="save_excel_btn">Save Excel</string>
+    <string name="share_excel_btn">Share File</string>
+    <string name="send_email_section">Send to Email</string>
+    <string name="recipient_email_label">Recipient Email</string>
+    <string name="send_excel_email_btn">Send Excel Attachment</string>
+    <string name="sending_email_btn">Sending Email…</string>
+    <string name="close_btn">Close</string>
+    <string name="toast_excel_saved">Excel report saved successfully</string>
+    <string name="export_no_entries_error">No transactions available in the selected range.</string>
+    <string name="export_save_failed">Could not save the Excel file. Please try again.</string>
+    <string name="export_share_chooser_title">Share Ledgerly Excel Report</string>
+    <string name="email_sent_success_template">Excel report sent to %1$s</string>
+
+    <!-- Google Cloud Auth & Drive AppData Sync -->
+    <string name="auth_cloud_subtitle">Sign in with Google to store your ledger in your own account.</string>
+    <string name="auth_simple_note">Your data is stored privately inside your own Google Drive App Data folder — never in the developer database.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="cloud_sync_active">Your Google Drive · Synced</string>
+    <string name="cloud_sync_syncing">Syncing to Your Google Drive…</string>
+    <string name="cloud_sync_needs_permission">Tap below to connect Your Google Drive</string>
+    <string name="cloud_sync_pending">Saved on device · Tap to sync Drive</string>
+    <string name="drive_connect_banner">Connect your Google Drive to back up &amp; sync your ledger in your own account.</string>
+    <string name="drive_connect_btn">Connect</string>
+    <string name="drive_sync_row_title">Your Google Drive Backup</string>
+    <string name="drive_sync_row_action">Sync</string>
+    <string name="sign_out_google_btn">Sign Out of Google</string>
+    <string name="switch_google_account">Sign out or switch Google account</string>
+    <string name="toast_signed_out">Signed out of Google</string>
+
+    <!-- Appearance & Balance PIN Unlock -->
+    <string name="dark_mode_label">Dark Mode</string>
+    <string name="dark_mode_subtitle">Switch between dark and light theme</string>
+    <string name="cd_toggle_theme">Switch light or dark mode</string>
+    <string name="unlock_balance_title">Unlock Overall Balance</string>
+    <string name="unlock_balance_subtitle">Enter your %1$d-digit PIN to view your balance</string>
+    <string name="unlock_balance_default_hint">Default PIN is 1234 · Change anytime in Account</string>
+    <string name="unlock_balance_wrong_pin">Incorrect PIN. Please try again.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Ledgerly",
+  "description": "Personal finance ledger with PIN security, transaction tracking, and SMS expense import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

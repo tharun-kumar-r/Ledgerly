@@ -1,0 +1,602 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transactions — Ledgerly</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a3fa54abd4a502f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'credit': '#15803D',
+        'on-credit': '#FFFFFF',
+        'credit-container': '#DCFCE7',
+        'on-credit-container': '#14532D',
+        'debit': '#B91C1C',
+        'on-debit': '#FFFFFF',
+        'debit-container': '#FEE2E2',
+        'on-debit-container': '#7F1D1D',
+        'light-primary': '#9CE800',
+        'light-on-primary': '#0F172A',
+        'light-primary-container': '#86C900',
+        'light-on-primary-container': '#0F172A',
+        'light-secondary': '#111827',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F3F4F6',
+        'light-on-secondary-container': '#111827',
+        'light-tertiary': '#2C1500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#4A2700',
+        'light-on-tertiary-container': '#FFDCC0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#111827',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F3F4F6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F7F9',
+        'light-surface-container': '#EEF0F4',
+        'light-surface-container-high': '#E5E7EB',
+        'light-surface-container-highest': '#D1D5DB',
+        'light-on-surface': '#111827',
+        'light-surface-variant': '#F3F4F6',
+        'light-on-surface-variant': '#6A707E',
+        'light-outline': '#9CA3AF',
+        'light-outline-variant': '#E5E7EB',
+        'light-inverse-surface': '#111827',
+        'light-inverse-on-surface': '#F9FAFB',
+        'light-inverse-primary': '#9CE800',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B6C4FC',
+        'dark-on-primary': '#1F2E5C',
+        'dark-primary-container': '#1E2D5B',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#C1C5DE',
+        'dark-on-secondary': '#2B3043',
+        'dark-secondary-container': '#41465A',
+        'dark-on-secondary-container': '#DDE1FA',
+        'dark-tertiary': '#F6BB86',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#4A2700',
+        'dark-on-tertiary-container': '#FFDCC0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E2E6',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#131316',
+        'dark-surface-bright': '#39393D',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1F',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E4E2E6',
+        'dark-surface-variant': '#45464F',
+        'dark-on-surface-variant': '#C6C6D0',
+        'dark-outline': '#8F909A',
+        'dark-outline-variant': '#45464F',
+        'dark-inverse-surface': '#E4E2E6',
+        'dark-inverse-on-surface': '#303034',
+        'dark-inverse-primary': '#4E5C8D',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-light-surface flex flex-col relative pb-24">
+
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div>
+        <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ledger History</p>
+        <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Transactions</h1>
+      </div>
+      <label class="sr-only" for="tx-date-filter">Filter transactions</label>
+      <select id="tx-date-filter" class="rounded-full bg-light-surface-container-lowest shadow-sm border-0 px-3.5 py-2 font-label text-label-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary/25">
+        <option value="today">Today</option>
+        <option value="yesterday">Yesterday</option>
+        <option value="this-week">This Week</option>
+        <option value="this-month" selected>This Month</option>
+        <option value="last-month">Last Month</option>
+        <option value="custom">Custom Range</option>
+      </select>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-section flex-1">
+
+      <!-- Custom Date Range Panel -->
+      <div id="tx-custom-range" hidden class="grid grid-cols-2 gap-gutter-sm bg-light-surface-container-lowest p-gutter-sm rounded-xl shadow-sm">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">From</span>
+          <input id="tx-custom-start" type="date" class="w-full rounded-md border-0 bg-light-surface-container-low px-2.5 py-1.5 font-body text-body-sm text-light-on-surface tabular-nums">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">To</span>
+          <input id="tx-custom-end" type="date" class="w-full rounded-md border-0 bg-light-surface-container-low px-2.5 py-1.5 font-body text-body-sm text-light-on-surface tabular-nums">
+        </label>
+      </div>
+
+      <!-- A. Monthly Financial Summary Comparison -->
+      <section aria-labelledby="monthly-summary-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="monthly-summary-heading" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Monthly Comparison</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <!-- Current Month Credit -->
+          <article class="bg-light-surface-container-lowest rounded-xl p-gutter-md shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">This Month Credit</span>
+            <p id="curr-credit-val" class="font-headline text-headline-sm text-credit tabular-nums" data-design-text-token="headline-sm">+₹0</p>
+            <span id="curr-credit-delta" class="font-label text-label-sm text-on-credit-container bg-credit-container self-start px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="label-sm">0% vs last mo</span>
+          </article>
+
+          <!-- Current Month Debit -->
+          <article class="bg-light-surface-container-lowest rounded-xl p-gutter-md shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">This Month Debit</span>
+            <p id="curr-debit-val" class="font-headline text-headline-sm text-debit tabular-nums" data-design-text-token="headline-sm">-₹0</p>
+            <span id="curr-debit-delta" class="font-label text-label-sm text-on-debit-container bg-debit-container self-start px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="label-sm">0% vs last mo</span>
+          </article>
+
+          <!-- Previous Month Credit -->
+          <article class="bg-light-surface-container-low rounded-xl p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Last Month Credit</span>
+            <p id="prev-credit-val" class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">+₹0</p>
+          </article>
+
+          <!-- Previous Month Debit -->
+          <article class="bg-light-surface-container-low rounded-xl p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Last Month Debit</span>
+            <p id="prev-debit-val" class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">-₹0</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- C. Grouped Transaction List -->
+      <section aria-labelledby="tx-list-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="tx-list-heading" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Entries</h2>
+          <span id="tx-count-label" class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">0 items</span>
+        </div>
+
+        <div id="grouped-transactions-container" class="flex flex-col gap-gutter-md">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="tx-empty-state" hidden class="bg-light-surface-container-lowest rounded-xl p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-12 h-12 rounded-full bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">receipt_long</span>
+          </div>
+          <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">No transactions found</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Try another date filter or tap + to record a new entry.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (Identical Shell) -->
+    <nav aria-label="Main navigation" class="fixed bottom-0 left-0 right-0 z-40">
+      <div class="max-w-md mx-auto bg-light-surface-container-lowest shadow-lg px-gutter-sm h-[68px] grid grid-cols-5 items-center relative">
+        <a href="#home" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-primary py-1">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+
+        <a href="#transactions" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface py-1">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">receipt_long</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Transactions</span>
+        </a>
+
+        <div class="flex items-center justify-center">
+          <button id="fab-add-transaction" type="button" aria-label="Add manual transaction" class="w-12 h-12 -mt-5 rounded-full bg-light-primary text-light-on-primary shadow-lg flex items-center justify-center hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <a href="#import-sms" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-primary py-1">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">sms</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Import SMS</span>
+        </a>
+
+        <a href="#account" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-primary py-1">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Account</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast-banner" hidden role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-sm bg-light-inverse-surface text-light-inverse-on-surface px-gutter-md py-3 rounded-xl shadow-lg flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-[20px] text-credit-container" aria-hidden="true">check_circle</span>
+      <span id="toast-message" class="font-body text-body-md" data-design-text-token="body-md">Transaction updated</span>
+    </div>
+
+    <!-- Shared Reusable Transaction Dialog -->
+    <dialog id="shared-transaction-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="tx-dialog-title" class="w-[calc(100%-24px)] max-w-md rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-xl backdrop:bg-light-scrim/40 m-auto">
+      <header class="flex items-start justify-between gap-gutter-sm mb-gutter-md">
+        <div>
+          <h2 id="tx-dialog-title" class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Add Transaction</h2>
+          <p id="tx-dialog-desc" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Record a credit or debit entry.</p>
+        </div>
+        <button id="tx-dialog-close" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="shared-transaction-form" class="flex flex-col gap-gutter-md" novalidate>
+        <input type="hidden" id="tx-id">
+        <input type="hidden" id="tx-mode" value="create">
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Transaction Type</span>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-light-surface-container-low" role="radiogroup" aria-label="Transaction Type">
+            <button type="button" id="type-btn-credit" class="py-2 rounded-md font-label text-label-md text-light-on-surface-variant">
+              <span data-design-text-token="label-md">Credit (+)</span>
+            </button>
+            <button type="button" id="type-btn-debit" class="py-2 rounded-md font-label text-label-md bg-light-surface-container-lowest text-debit shadow-sm">
+              <span data-design-text-token="label-md">Debit (-)</span>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Transaction Name</span>
+          <input id="tx-name" type="text" required placeholder="e.g. Shopping, Salary" class="w-full rounded-md border-0 bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:ring-2 focus:ring-light-primary/25">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Amount</span>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 font-title text-title-md text-light-on-surface-variant pointer-events-none" aria-hidden="true" data-design-text-token="title-md">₹</span>
+            <input id="tx-amount" type="number" step="0.01" min="0.01" required inputmode="decimal" placeholder="0.00" class="w-full rounded-md border-0 bg-light-surface-container-low pl-8 pr-3.5 py-2.5 font-body text-body-lg text-light-on-surface tabular-nums focus:ring-2 focus:ring-light-primary/25">
+          </div>
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Date</span>
+            <input id="tx-date" type="date" required class="w-full rounded-md border-0 bg-light-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface tabular-nums focus:ring-2 focus:ring-light-primary/25">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Time</span>
+            <input id="tx-time" type="time" required class="w-full rounded-md border-0 bg-light-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface tabular-nums focus:ring-2 focus:ring-light-primary/25">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Note (Optional)</span>
+          <textarea id="tx-note" rows="2" placeholder="Add a short note" class="w-full rounded-md border-0 bg-light-surface-container-low px-3.5 py-2 font-body text-body-md text-light-on-surface focus:ring-2 focus:ring-light-primary/25"></textarea>
+        </label>
+
+        <p id="tx-form-error" hidden role="alert" class="font-body text-body-sm text-light-error" data-design-text-token="body-sm">Please enter a valid transaction name and amount.</p>
+
+        <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="tx-dialog-cancel" type="button" class="px-gutter-md py-2.5 rounded-md bg-light-surface-container-low text-light-on-surface font-label text-label-lg hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button type="submit" class="px-gutter-md py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            <span id="tx-dialog-submit-label" data-design-text-token="label-lg">Save Transaction</span>
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  </div>
+
+  <script>
+    (function () {
+      let transactions = [
+        { id: 'tx-1', name: 'Monthly Salary', type: 'credit', amount: 85000, date: '2026-12-01', time: '09:30', note: 'TechCorp India Pvt Ltd' },
+        { id: 'tx-2', name: 'House Rent', type: 'debit', amount: 24000, date: '2026-12-03', time: '11:15', note: 'NEFT to landlord' },
+        { id: 'tx-3', name: 'Swiggy Instamart', type: 'debit', amount: 1840, date: '2026-12-12', time: '19:42', note: 'Weekly groceries' },
+        { id: 'tx-4', name: 'Freelance Design', type: 'credit', amount: 18500, date: '2026-12-15', time: '16:20', note: 'UI audit invoice' },
+        { id: 'tx-5', name: 'Electricity Bill', type: 'debit', amount: 2340, date: '2026-12-17', time: '10:05', note: 'BESCOM auto-pay' },
+        { id: 'tx-9', name: 'Metro Card Top-up', type: 'debit', amount: 500, date: '2026-12-18', time: '08:45', note: 'Commute' },
+        { id: 'tx-6', name: 'November Salary', type: 'credit', amount: 85000, date: '2026-11-01', time: '09:30', note: 'TechCorp India Pvt Ltd' },
+        { id: 'tx-7', name: 'November Rent', type: 'debit', amount: 24000, date: '2026-11-03', time: '11:10', note: 'NEFT to landlord' }
+      ];
+
+      let selectedTxType = 'debit';
+      const filterEl = document.getElementById('tx-date-filter');
+      const customPanel = document.getElementById('tx-custom-range');
+      const customStart = document.getElementById('tx-custom-start');
+      const customEnd = document.getElementById('tx-custom-end');
+      const container = document.getElementById('grouped-transactions-container');
+      const emptyState = document.getElementById('tx-empty-state');
+      const countLabel = document.getElementById('tx-count-label');
+
+      const dialog = document.getElementById('shared-transaction-dialog');
+      const form = document.getElementById('shared-transaction-form');
+      const txIdInput = document.getElementById('tx-id');
+      const txModeInput = document.getElementById('tx-mode');
+      const txNameInput = document.getElementById('tx-name');
+      const txAmountInput = document.getElementById('tx-amount');
+      const txDateInput = document.getElementById('tx-date');
+      const txTimeInput = document.getElementById('tx-time');
+      const txNoteInput = document.getElementById('tx-note');
+      const txFormError = document.getElementById('tx-form-error');
+      const txDialogTitle = document.getElementById('tx-dialog-title');
+      const txDialogDesc = document.getElementById('tx-dialog-desc');
+      const txDialogSubmitLabel = document.getElementById('tx-dialog-submit-label');
+      const typeBtnCredit = document.getElementById('type-btn-credit');
+      const typeBtnDebit = document.getElementById('type-btn-debit');
+      const toastBanner = document.getElementById('toast-banner');
+      const toastMessage = document.getElementById('toast-message');
+      let toastTimer = null;
+
+      function formatINR(num) {
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Math.abs(num));
+      }
+
+      function computeMonthlyComparison() {
+        const currCredit = transactions.filter(t => t.date.startsWith('2026-12') && t.type === 'credit').reduce((s, t) => s + t.amount, 0);
+        const currDebit = transactions.filter(t => t.date.startsWith('2026-12') && t.type === 'debit').reduce((s, t) => s + t.amount, 0);
+        const prevCredit = transactions.filter(t => t.date.startsWith('2026-11') && t.type === 'credit').reduce((s, t) => s + t.amount, 0);
+        const prevDebit = transactions.filter(t => t.date.startsWith('2026-11') && t.type === 'debit').reduce((s, t) => s + t.amount, 0);
+
+        document.getElementById('curr-credit-val').textContent = '+' + formatINR(currCredit);
+        document.getElementById('curr-debit-val').textContent = '-' + formatINR(currDebit);
+        document.getElementById('prev-credit-val').textContent = '+' + formatINR(prevCredit);
+        document.getElementById('prev-debit-val').textContent = '-' + formatINR(prevDebit);
+
+        const creditPct = prevCredit > 0 ? Math.round(((currCredit - prevCredit) / prevCredit) * 100) : 0;
+        const debitPct = prevDebit > 0 ? Math.round(((currDebit - prevDebit) / prevDebit) * 100) : 0;
+        document.getElementById('curr-credit-delta').textContent = (creditPct >= 0 ? '+' : '') + creditPct + '% vs last mo';
+        document.getElementById('curr-debit-delta').textContent = (debitPct >= 0 ? '+' : '') + debitPct + '% vs last mo';
+      }
+
+      function getFiltered() {
+        const f = filterEl.value;
+        return transactions.filter((t) => {
+          if (f === 'today') return t.date === '2026-12-18';
+          if (f === 'yesterday') return t.date === '2026-12-17';
+          if (f === 'this-week') return t.date >= '2026-12-12' && t.date <= '2026-12-18';
+          if (f === 'this-month') return t.date.startsWith('2026-12');
+          if (f === 'last-month') return t.date.startsWith('2026-11');
+          if (f === 'custom') {
+            if (customStart.value && t.date < customStart.value) return false;
+            if (customEnd.value && t.date > customEnd.value) return false;
+          }
+          return true;
+        }).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+      }
+
+      function renderList() {
+        computeMonthlyComparison();
+        const items = getFiltered();
+        countLabel.textContent = items.length + (items.length === 1 ? ' item' : ' items');
+
+        if (items.length === 0) {
+          container.innerHTML = '';
+          emptyState.hidden = false;
+          return;
+        }
+        emptyState.hidden = true;
+
+        const groups = {};
+        items.forEach((tx) => {
+          if (!groups[tx.date]) groups[tx.date] = [];
+          groups[tx.date].push(tx);
+        });
+
+        container.innerHTML = Object.keys(groups).map((dateStr) => {
+          const rows = groups[dateStr].map((tx) => {
+            const isCredit = tx.type === 'credit';
+            const sign = isCredit ? '+' : '-';
+            const amountClass = isCredit ? 'text-credit' : 'text-debit';
+            const iconBg = isCredit ? 'bg-credit-container text-on-credit-container' : 'bg-debit-container text-on-debit-container';
+            const iconName = isCredit ? 'arrow_downward' : 'arrow_upward';
+            return `
+              <div class="flex items-center justify-between gap-gutter-sm px-gutter-md py-3.5">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <div class="w-10 h-10 rounded-full ${iconBg} flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${iconName}</span>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">${tx.name}</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">${tx.note || (isCredit ? 'Credit' : 'Debit')} · ${tx.time}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <span class="font-label text-label-lg ${amountClass} tabular-nums" data-design-text-token="label-lg">${sign}${formatINR(tx.amount)}</span>
+                  <button type="button" data-edit-id="${tx.id}" aria-label="Edit ${tx.name}" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="flex flex-col gap-1.5">
+              <p class="font-label text-label-sm text-light-on-surface-variant px-1 tabular-nums" data-design-text-token="label-sm">${dateStr}</p>
+              <div class="bg-light-surface-container-lowest rounded-xl shadow-sm divide-y divide-light-surface-container">
+                ${rows}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-edit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tx = transactions.find(t => t.id === btn.getAttribute('data-edit-id'));
+            if (tx) openDialog('edit', tx);
+          });
+        });
+      }
+
+      function setType(type) {
+        selectedTxType = type;
+        if (type === 'credit') {
+          typeBtnCredit.className = 'py-2 rounded-md font-label text-label-md bg-light-surface-container-lowest text-credit shadow-sm';
+          typeBtnDebit.className = 'py-2 rounded-md font-label text-label-md text-light-on-surface-variant';
+        } else {
+          typeBtnDebit.className = 'py-2 rounded-md font-label text-label-md bg-light-surface-container-lowest text-debit shadow-sm';
+          typeBtnCredit.className = 'py-2 rounded-md font-label text-label-md text-light-on-surface-variant';
+        }
+      }
+
+      function openDialog(mode, txData) {
+        txModeInput.value = mode;
+        txFormError.hidden = true;
+        if (mode === 'create') {
+          txIdInput.value = '';
+          txDialogTitle.textContent = 'Add Transaction';
+          txDialogDesc.textContent = 'Record a new credit or debit entry.';
+          txDialogSubmitLabel.textContent = 'Save Transaction';
+          txNameInput.value = '';
+          txAmountInput.value = '';
+          txDateInput.value = '2026-12-18';
+          txTimeInput.value = '13:18';
+          txNoteInput.value = '';
+          setType('debit');
+        } else if (txData) {
+          txIdInput.value = txData.id;
+          txDialogTitle.textContent = 'Edit Transaction';
+          txDialogDesc.textContent = 'Update transaction details below.';
+          txDialogSubmitLabel.textContent = 'Update Transaction';
+          txNameInput.value = txData.name;
+          txAmountInput.value = txData.amount;
+          txDateInput.value = txData.date;
+          txTimeInput.value = txData.time;
+          txNoteInput.value = txData.note || '';
+          setType(txData.type);
+        }
+        dialog.showModal();
+      }
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toastBanner.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBanner.hidden = true; }, 2600);
+      }
+
+      filterEl.addEventListener('change', () => {
+        customPanel.hidden = filterEl.value !== 'custom';
+        renderList();
+      });
+      customStart.addEventListener('change', renderList);
+      customEnd.addEventListener('change', renderList);
+
+      document.getElementById('fab-add-transaction').addEventListener('click', () => openDialog('create'));
+      typeBtnCredit.addEventListener('click', () => setType('credit'));
+      typeBtnDebit.addEventListener('click', () => setType('debit'));
+      document.getElementById('tx-dialog-close').addEventListener('click', () => dialog.close());
+      document.getElementById('tx-dialog-cancel').addEventListener('click', () => dialog.close());
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = txNameInput.value.trim();
+        const amount = parseFloat(txAmountInput.value);
+        const date = txDateInput.value;
+        const time = txTimeInput.value;
+        const note = txNoteInput.value.trim();
+
+        if (!name || isNaN(amount) || amount <= 0 || !date || !time) {
+          txFormError.hidden = false;
+          return;
+        }
+
+        if (txModeInput.value === 'edit' && txIdInput.value) {
+          const idx = transactions.findIndex(t => t.id === txIdInput.value);
+          if (idx !== -1) transactions[idx] = { id: txIdInput.value, name, type: selectedTxType, amount, date, time, note };
+          showToast('Transaction updated');
+        } else {
+          transactions.unshift({ id: 'tx-' + Date.now(), name, type: selectedTxType, amount, date, time, note });
+          showToast('Transaction saved');
+        }
+        dialog.close();
+        renderList();
+      });
+
+      renderList();
+    })();
+  </script>
+
+
+</body></html>

@@ -33,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
+import com.example.data.export.ResendEmailService
 import com.example.data.repository.DriveSyncStatus
 import com.example.ui.components.BalancePinUnlockDialog
 import com.example.ui.components.ExportLedgerDialog
@@ -85,6 +86,7 @@ fun LedgerlyApp(
   val draft by viewModel.transactionDraft.collectAsStateWithLifecycle()
   val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
   val emailSendState by viewModel.emailSendState.collectAsStateWithLifecycle()
+  val resendApiKey by viewModel.resendApiKey.collectAsStateWithLifecycle()
   val driveSyncStatus by viewModel.driveSyncStatus.collectAsStateWithLifecycle()
   val needsDriveBanner = driveSyncStatus is DriveSyncStatus.NeedsPermission
 
@@ -107,6 +109,8 @@ fun LedgerlyApp(
   val toastScanNoNew = stringResource(R.string.toast_scan_no_new)
   val toastProfileUpdated = stringResource(R.string.toast_profile_updated)
   val toastAppLocked = stringResource(R.string.toast_app_locked)
+  val toastResendKeySaved = stringResource(R.string.toast_resend_key_saved)
+  val toastResendKeyCleared = stringResource(R.string.toast_resend_key_cleared)
   val emailSentTemplate = stringResource(R.string.email_sent_success_template)
 
   fun navigateToTab(tab: MainTab) {
@@ -282,6 +286,13 @@ fun LedgerlyApp(
           composable(LedgerlyRoutes.ROUTE_ACCOUNT) {
             AccountScreen(
               userProfile = userProfile,
+              resendApiKey = resendApiKey,
+              onSaveResendApiKey = { key ->
+                viewModel.saveResendApiKey(key, toastResendKeySaved)
+              },
+              onClearResendApiKey = {
+                viewModel.clearResendApiKey(toastResendKeyCleared)
+              },
               driveSyncStatus = driveSyncStatus,
               onSyncDriveClick = onRequestDriveSync,
               isDarkTheme = isDarkTheme,
@@ -344,6 +355,7 @@ fun LedgerlyApp(
     if (showExportDialog) {
       ExportLedgerDialog(
         defaultEmail = userProfile.email,
+        hasResendApiKey = ResendEmailService.resolveApiKey(resendApiKey) != null,
         filteredCount = transactionsState.totalFilteredCount,
         allCount = allTransactions.size,
         defaultIncludeAll = exportDefaultIncludeAll,

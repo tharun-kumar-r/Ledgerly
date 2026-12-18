@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.data.local.LocalVaultStore
+import com.example.data.local.ResendApiKeyStore
 import com.example.data.remote.GoogleDriveAppDataClient
 import com.example.data.repository.LedgerRepository
 import com.example.data.sms.SmsInboxScanner
@@ -89,11 +90,15 @@ private fun LedgerlyRoot(
   val auth = Firebase.auth
   val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
   val user = currentUser
+  val context = LocalContext.current
+  val resendApiKeyStore = remember(context) { ResendApiKeyStore(context) }
 
   if (user == null) {
-    GoogleAuthScreen(onAuthSuccess = {})
+    GoogleAuthScreen(
+      resendApiKeyStore = resendApiKeyStore,
+      onAuthSuccess = {},
+    )
   } else {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
@@ -115,6 +120,7 @@ private fun LedgerlyRoot(
             )
             LedgerViewModel(
               repository = repository,
+              resendApiKeyStore = resendApiKeyStore,
               currentUserId = user.uid,
               googleDisplayName = user.displayName,
               googleEmail = user.email,

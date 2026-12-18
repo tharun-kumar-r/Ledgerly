@@ -31,11 +31,12 @@ class ResendEmailService {
     transactions: List<TransactionEntity>,
     xlsxBytes: ByteArray,
     fileName: String,
+    apiKeyOverride: String = "",
   ): Result<Unit> = withContext(Dispatchers.IO) {
-    val apiKey = BuildConfig.RESEND_API_KEY.trim()
-    if (apiKey.isEmpty() || apiKey == "YOUR_RESEND_API_KEY") {
+    val apiKey = resolveApiKey(apiKeyOverride)
+    if (apiKey == null) {
       return@withContext Result.failure(
-        IllegalStateException("Resend API key is not configured. Set RESEND_API_KEY in AI Studio Secrets."),
+        IllegalStateException("Resend API key is not set. Add your Resend API key in Account -> Resend API Key."),
       )
     }
 
@@ -165,5 +166,17 @@ class ResendEmailService {
 
   companion object {
     val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+
+    fun resolveApiKey(apiKeyOverride: String, fallbackKey: String = BuildConfig.RESEND_API_KEY): String? {
+      val overrideTrimmed = apiKeyOverride.trim()
+      if (overrideTrimmed.isNotEmpty() && overrideTrimmed != "YOUR_RESEND_API_KEY") {
+        return overrideTrimmed
+      }
+      val fallbackTrimmed = fallbackKey.trim()
+      if (fallbackTrimmed.isNotEmpty() && fallbackTrimmed != "YOUR_RESEND_API_KEY") {
+        return fallbackTrimmed
+      }
+      return null
+    }
   }
 }

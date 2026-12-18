@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -72,6 +73,7 @@ private const val XLSX_MIME_TYPE =
 @Composable
 fun ExportLedgerDialog(
   defaultEmail: String,
+  hasResendApiKey: Boolean,
   filteredCount: Int,
   allCount: Int,
   defaultIncludeAll: Boolean,
@@ -341,17 +343,27 @@ fun ExportLedgerDialog(
             color = MaterialTheme.colorScheme.onSurface,
           )
 
+          val emailLocked = defaultEmail.isNotBlank()
           OutlinedTextField(
             value = recipientEmail,
             onValueChange = {
-              recipientEmail = it
-              localError = null
-              if (emailSendState is EmailSendState.Error || emailSendState is EmailSendState.Success) {
-                onResetEmailState()
+              if (!emailLocked) {
+                recipientEmail = it
+                localError = null
+                if (emailSendState is EmailSendState.Error || emailSendState is EmailSendState.Success) {
+                  onResetEmailState()
+                }
               }
             },
+            readOnly = emailLocked,
+            enabled = !emailLocked,
             label = { Text(stringResource(R.string.recipient_email_label)) },
             placeholder = { Text(stringResource(R.string.email_placeholder)) },
+            supportingText = if (emailLocked) {
+              { Text(stringResource(R.string.email_locked_helper)) }
+            } else {
+              null
+            },
             leadingIcon = {
               Icon(
                 imageVector = Icons.Outlined.Email,
@@ -360,12 +372,28 @@ fun ExportLedgerDialog(
                 modifier = Modifier.size(20.dp),
               )
             },
+            trailingIcon = if (emailLocked) {
+              {
+                Icon(
+                  imageVector = Icons.Outlined.Lock,
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                  modifier = Modifier.size(18.dp),
+                )
+              }
+            } else {
+              null
+            },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             shape = MaterialTheme.shapes.medium,
             colors = OutlinedTextFieldDefaults.colors(
               focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
               unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+              disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+              disabledTextColor = MaterialTheme.colorScheme.onSurface,
+              disabledBorderColor = MaterialTheme.colorScheme.outlineVariant,
+              disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
               focusedBorderColor = MaterialTheme.colorScheme.primary,
               unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             ),
@@ -373,6 +401,15 @@ fun ExportLedgerDialog(
               .fillMaxWidth()
               .testTag("export_email_input"),
           )
+
+          if (!hasResendApiKey) {
+            Text(
+              text = stringResource(R.string.export_missing_resend_key),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.error,
+              modifier = Modifier.testTag("export_missing_resend_key_notice"),
+            )
+          }
 
           val activeError = localError ?: (emailSendState as? EmailSendState.Error)?.message
           AnimatedVisibility(visible = activeError != null) {

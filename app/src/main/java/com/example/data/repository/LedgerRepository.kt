@@ -99,10 +99,12 @@ class LedgerRepository(
           )
 
         if (shouldAdoptRemote && remoteVault != null) {
+          val lockedEmail = googleEmail?.trim()?.takeIf { it.isNotEmpty() } ?: remoteVault.profile.email
           val adopted = remoteVault.copy(
             profile = remoteVault.profile.copy(
               id = currentUserId,
               userId = currentUserId,
+              email = lockedEmail,
             ),
           )
           localStore.writeVault(currentUserId, adopted)
@@ -355,10 +357,13 @@ class LedgerRepository(
 
       val now = System.currentTimeMillis()
       mutateVault { vault ->
+        val lockedEmail = googleEmail?.trim()?.takeIf { it.isNotEmpty() }
+          ?: vault.profile.email.trim().takeIf { it.isNotEmpty() }
+          ?: cleanEmail
         vault.copy(
           profile = vault.profile.copy(
             fullName = cleanName,
-            email = cleanEmail,
+            email = lockedEmail,
             updatedAt = now,
           ),
           vaultUpdatedAtMillis = now,

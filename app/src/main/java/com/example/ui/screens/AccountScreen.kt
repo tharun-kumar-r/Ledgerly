@@ -32,14 +32,17 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pin
 import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -59,10 +62,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.export.ResendEmailService
+import com.example.data.local.ResendApiKeyStore
 import com.example.data.local.UserProfileState
 import com.example.data.repository.DriveSyncStatus
 import com.example.ui.theme.LedgerlyTheme
@@ -71,6 +76,9 @@ import com.example.util.Formatters
 @Composable
 fun AccountScreen(
   userProfile: UserProfileState,
+  resendApiKey: String,
+  onSaveResendApiKey: (String) -> Unit,
+  onClearResendApiKey: () -> Unit,
   driveSyncStatus: DriveSyncStatus,
   onSyncDriveClick: () -> Unit,
   isDarkTheme: Boolean,
@@ -88,11 +96,15 @@ fun AccountScreen(
   val ledgerColors = LedgerlyTheme.colors
   var editingProfile by remember { mutableStateOf(false) }
   var nameInput by remember(userProfile.fullName) { mutableStateOf(userProfile.fullName) }
-  var emailInput by remember(userProfile.email) { mutableStateOf(userProfile.email) }
   var profileError by remember { mutableStateOf<String?>(null) }
 
+  var editingResendKey by remember { mutableStateOf(false) }
+  var resendKeyInput by remember(resendApiKey) { mutableStateOf(resendApiKey) }
+  var showResendKey by remember { mutableStateOf(false) }
+  var resendKeyError by remember { mutableStateOf<String?>(null) }
+
   val nameErrorText = stringResource(R.string.signup_name_error)
-  val emailErrorText = stringResource(R.string.signup_email_error)
+  val resendKeyEmptyError = stringResource(R.string.resend_key_empty_error)
 
   val permissionLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.RequestPermission(),
@@ -203,7 +215,6 @@ fun AccountScreen(
               Surface(
                 onClick = {
                   nameInput = userProfile.fullName
-                  emailInput = userProfile.email
                   profileError = null
                   editingProfile = !editingProfile
                 },
@@ -268,12 +279,14 @@ fun AccountScreen(
                   color = MaterialTheme.colorScheme.onSurface,
                 )
                 OutlinedTextField(
-                  value = emailInput,
-                  onValueChange = {
-                    emailInput = it
-                    profileError = null
-                  },
+                  value = userProfile.email,
+                  onValueChange = {},
+                  readOnly = true,
+                  enabled = false,
                   placeholder = { Text(stringResource(R.string.email_placeholder)) },
+                  supportingText = {
+                    Text(stringResource(R.string.email_locked_helper))
+                  },
                   leadingIcon = {
                     Icon(
                       imageVector = Icons.Outlined.Email,
@@ -282,14 +295,21 @@ fun AccountScreen(
                       modifier = Modifier.size(20.dp),
                     )
                   },
+                  trailingIcon = {
+                    Icon(
+                      imageVector = Icons.Outlined.Lock,
+                      contentDescription = null,
+                      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.size(18.dp),
+                    )
+                  },
                   singleLine = true,
-                  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                   shape = MaterialTheme.shapes.medium,
                   colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                    disabledBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                    disabledSupportingTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                   ),
                   modifier = Modifier
                     .fillMaxWidth()
@@ -332,16 +352,11 @@ fun AccountScreen(
                   Surface(
                     onClick = {
                       val trimmedName = nameInput.trim()
-                      val trimmedEmail = emailInput.trim()
-                      when {
-                        trimmedName.isEmpty() -> profileError = nameErrorText
-                        trimmedEmail.isNotEmpty() && !ResendEmailService.EMAIL_REGEX.matches(trimmedEmail) -> {
-                          profileError = emailErrorText
-                        }
-                        else -> {
-                          onSaveProfile(trimmedName, trimmedEmail)
-                          editingProfile = false
-                        }
+                      if (trimmedName.isEmpty()) {
+                        profileError = nameErrorText
+                      } else {
+                        onSaveProfile(trimmedName, userProfile.email)
+                        editingProfile = false
                       }
                     },
                     shape = MaterialTheme.shapes.medium,
@@ -628,6 +643,203 @@ fun AccountScreen(
                   tint = MaterialTheme.colorScheme.onSurfaceVariant,
                   modifier = Modifier.size(20.dp),
                 )
+              }
+
+              HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
+
+              // Manual Resend API Key row + inline editor
+              val hasSavedKey = ResendApiKeyStore.isUsableKey(resendApiKey)
+              Column {
+                Row(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .clickable {
+                      resendKeyInput = resendApiKey
+                      resendKeyError = null
+                      editingResendKey = !editingResendKey
+                    }
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .testTag("account_resend_key_row"),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                  ) {
+                    Icon(
+                      imageVector = Icons.Outlined.Key,
+                      contentDescription = null,
+                      tint = MaterialTheme.colorScheme.onSurface,
+                      modifier = Modifier.size(20.dp),
+                    )
+                    Column {
+                      Text(
+                        text = stringResource(R.string.resend_key_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                      )
+                      Text(
+                        text = if (hasSavedKey) {
+                          stringResource(R.string.resend_key_status_set, ResendApiKeyStore.maskedPreview(resendApiKey))
+                        } else {
+                          stringResource(R.string.resend_key_status_missing)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      )
+                    }
+                  }
+                  Surface(
+                    shape = CircleShape,
+                    color = if (hasSavedKey) ledgerColors.creditContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = if (hasSavedKey) ledgerColors.onCreditContainer else MaterialTheme.colorScheme.onSurface,
+                  ) {
+                    Text(
+                      text = stringResource(
+                        if (hasSavedKey) R.string.resend_key_chip_edit else R.string.resend_key_chip_add,
+                      ),
+                      style = MaterialTheme.typography.labelSmall,
+                      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                  }
+                }
+
+                AnimatedVisibility(visible = editingResendKey) {
+                  Column(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                  ) {
+                    OutlinedTextField(
+                      value = resendKeyInput,
+                      onValueChange = {
+                        resendKeyInput = it
+                        resendKeyError = null
+                      },
+                      placeholder = { Text(stringResource(R.string.resend_key_placeholder)) },
+                      supportingText = { Text(stringResource(R.string.resend_key_helper)) },
+                      singleLine = true,
+                      visualTransformation = if (showResendKey) {
+                        VisualTransformation.None
+                      } else {
+                        PasswordVisualTransformation()
+                      },
+                      trailingIcon = {
+                        IconButton(onClick = { showResendKey = !showResendKey }) {
+                          Icon(
+                            imageVector = if (showResendKey) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                            contentDescription = stringResource(
+                              if (showResendKey) R.string.cd_hide_api_key else R.string.cd_show_api_key,
+                            ),
+                          )
+                        }
+                      },
+                      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                      shape = MaterialTheme.shapes.medium,
+                      colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = Color.Transparent,
+                      ),
+                      modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("account_resend_key_input"),
+                    )
+
+                    if (resendKeyError != null) {
+                      Text(
+                        text = resendKeyError.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                      )
+                    }
+
+                    Row(
+                      modifier = Modifier.fillMaxWidth(),
+                      horizontalArrangement = Arrangement.End,
+                    ) {
+                      if (hasSavedKey) {
+                        Surface(
+                          onClick = {
+                            onClearResendApiKey()
+                            resendKeyInput = ""
+                            resendKeyError = null
+                            editingResendKey = false
+                          },
+                          shape = MaterialTheme.shapes.medium,
+                          color = ledgerColors.debitContainer,
+                          modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("account_resend_key_clear"),
+                        ) {
+                          Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                          ) {
+                            Text(
+                              text = stringResource(R.string.resend_key_clear_btn),
+                              style = MaterialTheme.typography.labelMedium,
+                              color = ledgerColors.onDebitContainer,
+                            )
+                          }
+                        }
+                        Spacer(modifier = Modifier.size(8.dp))
+                      }
+
+                      Surface(
+                        onClick = {
+                          resendKeyError = null
+                          editingResendKey = false
+                        },
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                      ) {
+                        Box(
+                          contentAlignment = Alignment.Center,
+                          modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        ) {
+                          Text(
+                            text = stringResource(R.string.cancel_btn),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                          )
+                        }
+                      }
+                      Spacer(modifier = Modifier.size(8.dp))
+                      Surface(
+                        onClick = {
+                          val trimmed = resendKeyInput.trim()
+                          if (!ResendApiKeyStore.isUsableKey(trimmed)) {
+                            resendKeyError = resendKeyEmptyError
+                          } else {
+                            onSaveResendApiKey(trimmed)
+                            editingResendKey = false
+                          }
+                        },
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                          .heightIn(min = 48.dp)
+                          .testTag("account_resend_key_save"),
+                      ) {
+                        Box(
+                          contentAlignment = Alignment.Center,
+                          modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        ) {
+                          Text(
+                            text = stringResource(R.string.resend_key_save_btn),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                          )
+                        }
+                      }
+                    }
+                  }
+                }
               }
 
               HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)

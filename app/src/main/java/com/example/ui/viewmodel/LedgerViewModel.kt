@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.export.ExcelWorkbookGenerator
 import com.example.data.export.ResendEmailService
 import com.example.data.local.PinHasher
+import com.example.data.local.ResendApiKeyStore
 import com.example.data.local.SmsMessageEntity
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
@@ -97,6 +98,7 @@ sealed interface EmailSendState {
 
 class LedgerViewModel(
   private val repository: LedgerRepository,
+  private val resendApiKeyStore: ResendApiKeyStore,
   private val currentUserId: String,
   private val googleDisplayName: String?,
   private val googleEmail: String?,
@@ -106,6 +108,7 @@ class LedgerViewModel(
   private val emailService = ResendEmailService()
 
   val driveSyncStatus: StateFlow<DriveSyncStatus> = repository.driveSyncStatus
+  val resendApiKey: StateFlow<String> = resendApiKeyStore.apiKey
 
   val userProfile: StateFlow<UserProfileState> = repository.observeUserProfile()
     .stateIn(
@@ -547,6 +550,16 @@ class LedgerViewModel(
     }
   }
 
+  fun saveResendApiKey(apiKey: String, toastText: String) {
+    resendApiKeyStore.setApiKey(apiKey)
+    showToast(toastText)
+  }
+
+  fun clearResendApiKey(toastText: String) {
+    resendApiKeyStore.clearApiKey()
+    showToast(toastText)
+  }
+
   fun resetEmailSendState() {
     _emailSendState.value = EmailSendState.Idle
   }
@@ -601,6 +614,7 @@ class LedgerViewModel(
         transactions = txs,
         xlsxBytes = bytes,
         fileName = fileName,
+        apiKeyOverride = resendApiKeyStore.getApiKey(),
       )
       _emailSendState.value = result.fold(
         onSuccess = {

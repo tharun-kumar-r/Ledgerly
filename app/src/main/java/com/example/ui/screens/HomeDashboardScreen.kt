@@ -51,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,6 +93,7 @@ fun HomeDashboardScreen(
   var filterDropdownExpanded by remember { mutableStateOf(false) }
   var pickingStartDate by remember { mutableStateOf(false) }
   var pickingEndDate by remember { mutableStateOf(false) }
+  var showEarnedSummary by rememberSaveable { mutableStateOf(false) }
 
   Box(
     modifier = modifier
@@ -474,10 +476,18 @@ fun HomeDashboardScreen(
               FinancialProgressBarRow(
                 dotColor = ledgerColors.credit,
                 label = stringResource(R.string.earned_label),
-                amountText = "+" + Formatters.formatInr(uiState.earnedAmount),
+                amountText = if (showEarnedSummary) {
+                  "+" + Formatters.formatInr(uiState.earnedAmount)
+                } else {
+                  stringResource(R.string.balance_masked)
+                },
                 amountColor = ledgerColors.credit,
                 percent = uiState.earnedPercent,
                 barColor = ledgerColors.credit,
+                isAmountVisible = showEarnedSummary,
+                onToggleVisibility = { showEarnedSummary = !showEarnedSummary },
+                eyeTestTag = "toggle_dashboard_earned_eye",
+                amountTestTag = "dashboard_earned_value",
               )
               FinancialProgressBarRow(
                 dotColor = ledgerColors.debit,
@@ -579,6 +589,10 @@ private fun FinancialProgressBarRow(
   amountColor: Color,
   percent: Int,
   barColor: Color,
+  isAmountVisible: Boolean = true,
+  onToggleVisibility: (() -> Unit)? = null,
+  eyeTestTag: String? = null,
+  amountTestTag: String? = null,
 ) {
   val animatedFraction by animateFloatAsState(
     targetValue = (percent.coerceIn(0, 100) / 100f),
@@ -611,13 +625,30 @@ private fun FinancialProgressBarRow(
 
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
       ) {
+        if (onToggleVisibility != null) {
+          IconButton(
+            onClick = onToggleVisibility,
+            modifier = if (eyeTestTag != null) Modifier.testTag(eyeTestTag) else Modifier,
+          ) {
+            Icon(
+              imageVector = if (isAmountVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+              contentDescription = stringResource(
+                if (isAmountVisible) R.string.cd_hide_earned_summary else R.string.cd_show_earned_summary,
+              ),
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(18.dp),
+            )
+          }
+        }
         Text(
           text = amountText,
           style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
           color = amountColor,
+          modifier = if (amountTestTag != null) Modifier.testTag(amountTestTag) else Modifier,
         )
+        Spacer(modifier = Modifier.size(4.dp))
         Text(
           text = "$percent%",
           style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),

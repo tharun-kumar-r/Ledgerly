@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +66,8 @@ fun TransactionsScreen(
   var filterExpanded by remember { mutableStateOf(false) }
   var pickingStart by remember { mutableStateOf(false) }
   var pickingEnd by remember { mutableStateOf(false) }
+  var showThisMonthCredit by rememberSaveable { mutableStateOf(false) }
+  var showLastMonthCredit by rememberSaveable { mutableStateOf(false) }
 
   Box(
     modifier = modifier
@@ -211,24 +216,52 @@ fun TransactionsScreen(
               border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
               Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
               ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  Text(
+                    text = stringResource(R.string.this_month_credit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                  )
+                  IconButton(
+                    onClick = { showThisMonthCredit = !showThisMonthCredit },
+                    modifier = Modifier.testTag("toggle_this_month_credit_eye"),
+                  ) {
+                    Icon(
+                      imageVector = if (showThisMonthCredit) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                      contentDescription = stringResource(
+                        if (showThisMonthCredit) R.string.cd_hide_monthly_credit else R.string.cd_show_monthly_credit,
+                      ),
+                      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.size(18.dp),
+                    )
+                  }
+                }
                 Text(
-                  text = stringResource(R.string.this_month_credit),
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                  text = "+" + Formatters.formatInr(uiState.thisMonthCredit),
+                  text = if (showThisMonthCredit) {
+                    "+" + Formatters.formatInr(uiState.thisMonthCredit)
+                  } else {
+                    stringResource(R.string.balance_masked)
+                  },
                   style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                   color = ledgerColors.credit,
+                  modifier = Modifier
+                    .padding(end = 12.dp)
+                    .testTag("value_this_month_credit"),
                 )
                 val deltaText = (if (uiState.creditDeltaPercent >= 0) "+" else "") + uiState.creditDeltaPercent
                 Surface(
                   shape = CircleShape,
                   color = ledgerColors.creditContainer,
                   contentColor = ledgerColors.onCreditContainer,
+                  modifier = Modifier.padding(top = 2.dp, end = 12.dp),
                 ) {
                   Text(
                     text = stringResource(R.string.delta_vs_last_mo, deltaText),
@@ -239,7 +272,7 @@ fun TransactionsScreen(
               }
             }
 
-            // Current Month Debit
+            // Current Month Debit (Spend — always visible, no eye icon)
             Surface(
               modifier = Modifier.weight(1f),
               shape = MaterialTheme.shapes.extraLarge,
@@ -259,6 +292,7 @@ fun TransactionsScreen(
                   text = "-" + Formatters.formatInr(uiState.thisMonthDebit),
                   style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                   color = ledgerColors.debit,
+                  modifier = Modifier.testTag("value_this_month_debit"),
                 )
                 val deltaText = (if (uiState.debitDeltaPercent >= 0) "+" else "") + uiState.debitDeltaPercent
                 Surface(
@@ -287,23 +321,50 @@ fun TransactionsScreen(
               color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
               Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
               ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  Text(
+                    text = stringResource(R.string.last_month_credit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                  )
+                  IconButton(
+                    onClick = { showLastMonthCredit = !showLastMonthCredit },
+                    modifier = Modifier.testTag("toggle_last_month_credit_eye"),
+                  ) {
+                    Icon(
+                      imageVector = if (showLastMonthCredit) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                      contentDescription = stringResource(
+                        if (showLastMonthCredit) R.string.cd_hide_last_month_credit else R.string.cd_show_last_month_credit,
+                      ),
+                      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.size(18.dp),
+                    )
+                  }
+                }
                 Text(
-                  text = stringResource(R.string.last_month_credit),
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                  text = "+" + Formatters.formatInr(uiState.lastMonthCredit),
+                  text = if (showLastMonthCredit) {
+                    "+" + Formatters.formatInr(uiState.lastMonthCredit)
+                  } else {
+                    stringResource(R.string.balance_masked)
+                  },
                   style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                   color = MaterialTheme.colorScheme.onSurface,
+                  modifier = Modifier
+                    .padding(end = 12.dp)
+                    .testTag("value_last_month_credit"),
                 )
               }
             }
 
-            // Last Month Debit
+            // Last Month Debit (always visible, no eye icon)
             Surface(
               modifier = Modifier.weight(1f),
               shape = MaterialTheme.shapes.extraLarge,
@@ -322,6 +383,7 @@ fun TransactionsScreen(
                   text = "-" + Formatters.formatInr(uiState.lastMonthDebit),
                   style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                   color = MaterialTheme.colorScheme.onSurface,
+                  modifier = Modifier.testTag("value_last_month_debit"),
                 )
               }
             }

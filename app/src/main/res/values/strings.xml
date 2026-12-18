@@ -224,4 +224,34 @@
     <string name="unlock_balance_subtitle">Enter your %1$d-digit PIN to view your balance</string>
     <string name="unlock_balance_default_hint">Default PIN is 1234 · Change anytime in Account</string>
     <string name="unlock_balance_wrong_pin">Incorrect PIN. Please try again.</string>
+
+    <!-- Monthly Summary & Dashboard Earned Visibility -->
+    <string name="cd_show_earned_summary">Show earned summary</string>
+    <string name="cd_hide_earned_summary">Hide earned summary</string>
+    <string name="cd_show_monthly_credit">Show this month credit</string>
+    <string name="cd_hide_monthly_credit">Hide this month credit</string>
+    <string name="cd_show_last_month_credit">Show last month credit</string>
+    <string name="cd_hide_last_month_credit">Hide last month credit</string>
+
+    <!-- Locked Email & Manual Resend API Key Setup -->
+    <string name="email_locked_helper">Locked to your signed-in Google account</string>
+    <string name="resend_key_setup_title">Resend API Key (Optional)</string>
+    <string name="resend_key_setup_subtitle">Required only to send Excel (.xlsx) reports directly to your email</string>
+    <string name="resend_key_label">Resend API Key</string>
+    <string name="resend_key_placeholder">re_xxxxxxxxxxxxxxxxx</string>
+    <string name="resend_key_helper">Why required: Ledgerly uses your own Resend.com API key to email Excel reports directly to your inbox without sharing keys with a developer server. Without this key, saving and sharing Excel files on your device still work.</string>
+    <string name="resend_key_save_btn">Save Key</string>
+    <string name="resend_key_clear_btn">Clear</string>
+    <string name="resend_key_status_set">Configured (%1$s) · Email export ready</string>
+    <string name="resend_key_status_missing">Not set — required to send Excel reports via email</string>
+    <string name="resend_key_chip_set">Set</string>
+    <string name="resend_key_chip_optional">Optional</string>
+    <string name="resend_key_chip_add">Add</string>
+    <string name="resend_key_chip_edit">Edit</string>
+    <string name="resend_key_empty_error">Please enter a valid Resend API key.</string>
+    <string name="toast_resend_key_saved">Resend API key saved</string>
+    <string name="toast_resend_key_cleared">Resend API key cleared</string>
+    <string name="export_missing_resend_key">A Resend API key is required to email reports directly from the app. Add your key in Account -> Resend API Key (saving and sharing Excel files still work without it).</string>
+    <string name="cd_show_api_key">Show API key</string>
+    <string name="cd_hide_api_key">Hide API key</string>
 </resources>

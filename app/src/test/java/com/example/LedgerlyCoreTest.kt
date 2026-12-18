@@ -170,4 +170,24 @@ class LedgerlyCoreTest {
     assertEquals(420.5, decoded.transactions.first().amount, 0.001)
     assertEquals(9999L, decoded.vaultUpdatedAtMillis)
   }
+
+  @Test
+  fun `resend api key store persists user key and resolves override before placeholder`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val store = com.example.data.local.ResendApiKeyStore(context)
+    store.clearApiKey()
+    assertFalse(store.hasApiKey())
+    assertNull(ResendEmailService.resolveApiKey(store.getApiKey(), "YOUR_RESEND_API_KEY"))
+
+    store.setApiKey("  re_user_custom_123456  ")
+    assertTrue(store.hasApiKey())
+    assertEquals("re_user_custom_123456", store.getApiKey())
+    assertEquals(
+      "re_user_custom_123456",
+      ResendEmailService.resolveApiKey(store.getApiKey(), "re_fallback_ignored"),
+    )
+
+    store.clearApiKey()
+    assertFalse(store.hasApiKey())
+  }
 }

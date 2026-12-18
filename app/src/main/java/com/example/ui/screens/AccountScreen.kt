@@ -25,9 +25,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.CloudDone
-import androidx.compose.material.icons.outlined.CurrencyRupee
+import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.FileDownload
@@ -66,10 +67,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.example.R
+import com.example.data.local.AppCurrency
 import com.example.data.local.ResendApiKeyStore
 import com.example.data.local.UserProfileState
 import com.example.data.repository.DriveSyncStatus
+import com.example.ui.components.ledgerlyOutlinedTextFieldColors
+import com.example.ui.components.ledgerlySupportingText
 import com.example.ui.theme.LedgerlyTheme
 import com.example.util.Formatters
 
@@ -89,6 +94,7 @@ fun AccountScreen(
   onOpenExportClick: () -> Unit,
   onNavigateToResetPin: () -> Unit,
   onToggleHideBalanceByDefault: (Boolean) -> Unit,
+  onSelectCurrency: (AppCurrency) -> Unit,
   onLockApplication: () -> Unit,
   onSignOutGoogle: () -> Unit,
   modifier: Modifier = Modifier,
@@ -102,6 +108,10 @@ fun AccountScreen(
   var resendKeyInput by remember(resendApiKey) { mutableStateOf(resendApiKey) }
   var showResendKey by remember { mutableStateOf(false) }
   var resendKeyError by remember { mutableStateOf<String?>(null) }
+  var showCurrencyDialog by remember { mutableStateOf(false) }
+  val selectedCurrency = remember(userProfile.currencyCode) {
+    AppCurrency.fromCode(userProfile.currencyCode)
+  }
 
   val nameErrorText = stringResource(R.string.signup_name_error)
   val resendKeyEmptyError = stringResource(R.string.resend_key_empty_error)
@@ -260,14 +270,23 @@ fun AccountScreen(
                     nameInput = it
                     profileError = null
                   },
+                  isError = profileError != null,
+                  supportingText = ledgerlySupportingText(errorMessage = profileError),
+                  trailingIcon = if (profileError != null) {
+                    {
+                      Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp),
+                      )
+                    }
+                  } else {
+                    null
+                  },
                   singleLine = true,
                   shape = MaterialTheme.shapes.medium,
-                  colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent,
-                  ),
+                  colors = ledgerlyOutlinedTextFieldColors(),
                   modifier = Modifier
                     .fillMaxWidth()
                     .testTag("edit_name_input"),
@@ -315,14 +334,6 @@ fun AccountScreen(
                     .fillMaxWidth()
                     .testTag("edit_email_input"),
                 )
-
-                if (profileError != null) {
-                  Text(
-                    text = profileError.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                  )
-                }
 
                 Row(
                   modifier = Modifier.fillMaxWidth(),
@@ -712,6 +723,7 @@ fun AccountScreen(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                   ) {
+                    val resendHelperText = stringResource(R.string.resend_key_helper)
                     OutlinedTextField(
                       value = resendKeyInput,
                       onValueChange = {
@@ -719,7 +731,11 @@ fun AccountScreen(
                         resendKeyError = null
                       },
                       placeholder = { Text(stringResource(R.string.resend_key_placeholder)) },
-                      supportingText = { Text(stringResource(R.string.resend_key_helper)) },
+                      isError = resendKeyError != null,
+                      supportingText = ledgerlySupportingText(
+                        errorMessage = resendKeyError,
+                        helperText = resendHelperText,
+                      ),
                       singleLine = true,
                       visualTransformation = if (showResendKey) {
                         VisualTransformation.None
@@ -738,24 +754,11 @@ fun AccountScreen(
                       },
                       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                       shape = MaterialTheme.shapes.medium,
-                      colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = Color.Transparent,
-                      ),
+                      colors = ledgerlyOutlinedTextFieldColors(),
                       modifier = Modifier
                         .fillMaxWidth()
                         .testTag("account_resend_key_input"),
                     )
-
-                    if (resendKeyError != null) {
-                      Text(
-                        text = resendKeyError.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                      )
-                    }
 
                     Row(
                       modifier = Modifier.fillMaxWidth(),
@@ -848,31 +851,58 @@ fun AccountScreen(
                 modifier = Modifier
                   .fillMaxWidth()
                   .heightIn(min = 56.dp)
-                  .padding(horizontal = 16.dp, vertical = 14.dp),
+                  .clickable { showCurrencyDialog = true }
+                  .padding(horizontal = 16.dp, vertical = 14.dp)
+                  .testTag("account_currency_row"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
               ) {
                 Row(
+                  modifier = Modifier.weight(1f),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                   Icon(
-                    imageVector = Icons.Outlined.CurrencyRupee,
+                    imageVector = Icons.Outlined.CurrencyExchange,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(20.dp),
                   )
-                  Text(
-                    text = stringResource(R.string.currency_label),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                  Column {
+                    Text(
+                      text = stringResource(R.string.currency_label),
+                      style = MaterialTheme.typography.labelLarge,
+                      color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                      text = "${selectedCurrency.displayName} (${selectedCurrency.code})",
+                      style = MaterialTheme.typography.bodySmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                  }
+                }
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                  Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                  ) {
+                    Text(
+                      text = selectedCurrency.shortLabel(),
+                      style = MaterialTheme.typography.labelMedium,
+                      color = MaterialTheme.colorScheme.onSurface,
+                      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                  }
+                  Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                   )
                 }
-                Text(
-                  text = stringResource(R.string.currency_inr),
-                  style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
               }
 
               HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
@@ -1010,6 +1040,165 @@ fun AccountScreen(
               text = stringResource(R.string.sign_out_google_btn),
               style = MaterialTheme.typography.labelLarge,
             )
+          }
+        }
+      }
+    }
+  }
+
+  if (showCurrencyDialog) {
+    CurrencyPickerDialog(
+      selectedCurrency = selectedCurrency,
+      onSelectCurrency = { chosen ->
+        showCurrencyDialog = false
+        if (chosen != selectedCurrency) {
+          onSelectCurrency(chosen)
+        }
+      },
+      onDismiss = { showCurrencyDialog = false },
+    )
+  }
+}
+
+@Composable
+private fun CurrencyPickerDialog(
+  selectedCurrency: AppCurrency,
+  onSelectCurrency: (AppCurrency) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  Dialog(onDismissRequest = onDismiss) {
+    Surface(
+      shape = MaterialTheme.shapes.extraLarge,
+      color = MaterialTheme.colorScheme.surfaceContainerLowest,
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+      modifier = Modifier
+        .fillMaxWidth()
+        .widthIn(max = 460.dp)
+        .testTag("currency_picker_dialog"),
+    ) {
+      Column(
+        modifier = Modifier.padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(
+            text = stringResource(R.string.select_currency_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+          Text(
+            text = stringResource(R.string.select_currency_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        LazyColumn(
+          modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 360.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          items(AppCurrency.entries.size) { index ->
+            val item = AppCurrency.entries[index]
+            val isSelected = item == selectedCurrency
+            Surface(
+              onClick = { onSelectCurrency(item) },
+              shape = MaterialTheme.shapes.large,
+              color = if (isSelected) {
+                MaterialTheme.colorScheme.secondaryContainer
+              } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+              },
+              border = if (isSelected) {
+                BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+              } else {
+                null
+              },
+              modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .testTag("currency_option_${item.code}"),
+            ) {
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+              ) {
+                Row(
+                  modifier = Modifier.weight(1f),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                  Surface(
+                    shape = CircleShape,
+                    color = if (isSelected) {
+                      MaterialTheme.colorScheme.primary
+                    } else {
+                      MaterialTheme.colorScheme.surfaceContainerLowest
+                    },
+                    contentColor = if (isSelected) {
+                      MaterialTheme.colorScheme.onPrimary
+                    } else {
+                      MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier.size(36.dp),
+                  ) {
+                    Box(contentAlignment = Alignment.Center) {
+                      Text(
+                        text = item.symbol.trim(),
+                        style = MaterialTheme.typography.labelMedium,
+                      )
+                    }
+                  }
+                  Column {
+                    Text(
+                      text = item.displayName,
+                      style = MaterialTheme.typography.labelLarge,
+                      color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                      text = item.code,
+                      style = MaterialTheme.typography.labelSmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                  }
+                }
+                if (isSelected) {
+                  Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                  )
+                }
+              }
+            }
+          }
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.End,
+        ) {
+          Surface(
+            onClick = onDismiss,
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.heightIn(min = 48.dp),
+          ) {
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+              Text(
+                text = stringResource(R.string.cancel_btn),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+            }
           }
         }
       }

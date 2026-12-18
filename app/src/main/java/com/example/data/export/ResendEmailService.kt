@@ -1,7 +1,7 @@
 package com.example.data.export
 
 import android.util.Base64
-import com.example.BuildConfig
+import com.example.data.local.AppCurrency
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
 import com.example.util.Formatters
@@ -32,6 +32,7 @@ class ResendEmailService {
     xlsxBytes: ByteArray,
     fileName: String,
     apiKeyOverride: String = "",
+    currency: AppCurrency = AppCurrency.INR,
   ): Result<Unit> = withContext(Dispatchers.IO) {
     val apiKey = resolveApiKey(apiKeyOverride)
     if (apiKey == null) {
@@ -59,9 +60,9 @@ class ResendEmailService {
       accountHolderName = accountHolderName,
       periodLabel = periodLabel,
       txCount = transactions.size,
-      totalCredit = Formatters.formatInr(totalCredit),
-      totalDebit = Formatters.formatInr(totalDebit),
-      netBalance = (if (netBalance < 0) "-" else "") + Formatters.formatInr(netBalance),
+      totalCredit = Formatters.formatCurrency(totalCredit, currency),
+      totalDebit = Formatters.formatCurrency(totalDebit, currency),
+      netBalance = (if (netBalance < 0) "-" else "") + Formatters.formatCurrency(netBalance, currency),
     )
 
     val base64Attachment = Base64.encodeToString(xlsxBytes, Base64.NO_WRAP)
@@ -167,16 +168,9 @@ class ResendEmailService {
   companion object {
     val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
-    fun resolveApiKey(apiKeyOverride: String, fallbackKey: String = BuildConfig.RESEND_API_KEY): String? {
-      val overrideTrimmed = apiKeyOverride.trim()
-      if (overrideTrimmed.isNotEmpty() && overrideTrimmed != "YOUR_RESEND_API_KEY") {
-        return overrideTrimmed
-      }
-      val fallbackTrimmed = fallbackKey.trim()
-      if (fallbackTrimmed.isNotEmpty() && fallbackTrimmed != "YOUR_RESEND_API_KEY") {
-        return fallbackTrimmed
-      }
-      return null
+    fun resolveApiKey(apiKeyOverride: String): String? {
+      val trimmed = apiKeyOverride.trim()
+      return trimmed.takeIf { it.isNotEmpty() }
     }
   }
 }

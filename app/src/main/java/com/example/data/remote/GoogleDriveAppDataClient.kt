@@ -1,5 +1,6 @@
 package com.example.data.remote
 
+import com.example.data.local.AppCurrency
 import com.example.data.local.SmsMessageEntity
 import com.example.data.local.TransactionEntity
 import com.example.data.local.UserProfileState
@@ -34,6 +35,7 @@ data class LedgerVault(
       put("pinHash", profile.pinHash)
       put("pinLength", profile.pinLength)
       put("hideBalanceByDefault", profile.hideBalanceByDefault)
+      put("currencyCode", profile.currencyCode)
       put("seededInitialData", profile.seededInitialData)
       put("createdAt", profile.createdAt)
       put("updatedAt", profile.updatedAt)
@@ -100,6 +102,7 @@ data class LedgerVault(
           pinHash = pObj.optString("pinHash"),
           pinLength = pObj.optInt("pinLength", 4).coerceIn(4, 6),
           hideBalanceByDefault = pObj.optBoolean("hideBalanceByDefault", false),
+          currencyCode = AppCurrency.fromCode(pObj.optString("currencyCode", AppCurrency.INR.code)).code,
           seededInitialData = pObj.optBoolean("seededInitialData", false),
           createdAt = pObj.optLong("createdAt", System.currentTimeMillis()),
           updatedAt = pObj.optLong("updatedAt", System.currentTimeMillis()),

@@ -33,11 +33,9 @@ class ResendApiKeyStore(context: Context) {
   companion object {
     private const val PREFS_NAME = "ledgerly_resend_prefs"
     private const val KEY_RESEND_API = "resend_api_key"
-    private const val PLACEHOLDER_KEY = "YOUR_RESEND_API_KEY"
 
     fun isUsableKey(candidate: String): Boolean {
-      val trimmed = candidate.trim()
-      return trimmed.isNotEmpty() && trimmed != PLACEHOLDER_KEY
+      return candidate.trim().isNotEmpty()
     }
 
     fun maskedPreview(key: String): String {

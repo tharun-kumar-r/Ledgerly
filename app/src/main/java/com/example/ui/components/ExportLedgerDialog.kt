@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
@@ -60,6 +61,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import com.example.R
 import com.example.data.export.ResendEmailService
+import com.example.ui.components.ledgerlyOutlinedTextFieldColors
+import com.example.ui.components.ledgerlySupportingText
 import com.example.ui.theme.LedgerlyTheme
 import com.example.ui.viewmodel.EmailSendState
 import java.io.File
@@ -91,6 +94,7 @@ fun ExportLedgerDialog(
   var includeAll by remember { mutableStateOf(defaultIncludeAll || filteredCount == 0) }
   var recipientEmail by remember(defaultEmail) { mutableStateOf(defaultEmail) }
   var localError by remember { mutableStateOf<String?>(null) }
+  var emailFieldError by remember { mutableStateOf<String?>(null) }
 
   val selectedCount = if (includeAll) allCount else filteredCount
   val noEntriesError = stringResource(R.string.export_no_entries_error)
@@ -344,11 +348,13 @@ fun ExportLedgerDialog(
           )
 
           val emailLocked = defaultEmail.isNotBlank()
+          val emailLockedHelper = stringResource(R.string.email_locked_helper)
           OutlinedTextField(
             value = recipientEmail,
             onValueChange = {
               if (!emailLocked) {
                 recipientEmail = it
+                emailFieldError = null
                 localError = null
                 if (emailSendState is EmailSendState.Error || emailSendState is EmailSendState.Success) {
                   onResetEmailState()
@@ -359,11 +365,11 @@ fun ExportLedgerDialog(
             enabled = !emailLocked,
             label = { Text(stringResource(R.string.recipient_email_label)) },
             placeholder = { Text(stringResource(R.string.email_placeholder)) },
-            supportingText = if (emailLocked) {
-              { Text(stringResource(R.string.email_locked_helper)) }
-            } else {
-              null
-            },
+            isError = emailFieldError != null,
+            supportingText = ledgerlySupportingText(
+              errorMessage = emailFieldError,
+              helperText = if (emailLocked) emailLockedHelper else null,
+            ),
             leadingIcon = {
               Icon(
                 imageVector = Icons.Outlined.Email,
@@ -372,29 +378,33 @@ fun ExportLedgerDialog(
                 modifier = Modifier.size(20.dp),
               )
             },
-            trailingIcon = if (emailLocked) {
-              {
-                Icon(
-                  imageVector = Icons.Outlined.Lock,
-                  contentDescription = null,
-                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                  modifier = Modifier.size(18.dp),
-                )
+            trailingIcon = when {
+              emailFieldError != null -> {
+                {
+                  Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp),
+                  )
+                }
               }
-            } else {
-              null
+              emailLocked -> {
+                {
+                  Icon(
+                    imageVector = Icons.Outlined.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                  )
+                }
+              }
+              else -> null
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             shape = MaterialTheme.shapes.medium,
-            colors = OutlinedTextFieldDefaults.colors(
-              focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-              unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-              disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-              disabledTextColor = MaterialTheme.colorScheme.onSurface,
-              disabledBorderColor = MaterialTheme.colorScheme.outlineVariant,
-              disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-              focusedBorderColor = MaterialTheme.colorScheme.primary,
+            colors = ledgerlyOutlinedTextFieldColors(
               unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             ),
             modifier = Modifier
@@ -466,10 +476,11 @@ fun ExportLedgerDialog(
           Button(
             onClick = {
               localError = null
+              emailFieldError = null
               val trimmed = recipientEmail.trim()
               when {
                 selectedCount == 0 -> localError = noEntriesError
-                !ResendEmailService.EMAIL_REGEX.matches(trimmed) -> localError = invalidEmailError
+                !ResendEmailService.EMAIL_REGEX.matches(trimmed) -> emailFieldError = invalidEmailError
                 else -> onSendEmail(trimmed, includeAll)
               }
             },

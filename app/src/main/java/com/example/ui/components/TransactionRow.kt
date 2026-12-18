@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.local.AppCurrency
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
 import com.example.ui.theme.LedgerlyTheme
@@ -37,6 +38,7 @@ fun TransactionRow(
   subtitle: String,
   onEditClick: () -> Unit,
   modifier: Modifier = Modifier,
+  currency: AppCurrency = AppCurrency.INR,
 ) {
   val isCredit = TransactionType.fromString(transaction.type) == TransactionType.CREDIT
   val ledgerColors = LedgerlyTheme.colors
@@ -95,7 +97,7 @@ fun TransactionRow(
       horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
       Text(
-        text = Formatters.formatSignedInr(transaction.amount, isCredit = isCredit),
+        text = Formatters.formatSignedCurrency(transaction.amount, isCredit = isCredit, currency = currency),
         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
         color = amountColor,
       )

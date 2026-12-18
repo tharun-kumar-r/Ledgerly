@@ -34,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.data.export.ResendEmailService
+import com.example.data.local.AppCurrency
 import com.example.data.repository.DriveSyncStatus
 import com.example.ui.components.BalancePinUnlockDialog
 import com.example.ui.components.ExportLedgerDialog
@@ -111,7 +112,9 @@ fun LedgerlyApp(
   val toastAppLocked = stringResource(R.string.toast_app_locked)
   val toastResendKeySaved = stringResource(R.string.toast_resend_key_saved)
   val toastResendKeyCleared = stringResource(R.string.toast_resend_key_cleared)
+  val currencyToastTemplate = stringResource(R.string.toast_currency_updated)
   val emailSentTemplate = stringResource(R.string.email_sent_success_template)
+  val activeCurrency = AppCurrency.fromCode(userProfile.currencyCode)
 
   fun navigateToTab(tab: MainTab) {
     val targetRoute = when (tab) {
@@ -262,6 +265,7 @@ fun LedgerlyApp(
             ImportSmsScreen(
               pendingSms = pendingSms,
               hasReadSmsPermission = hasSmsPermission,
+              currency = activeCurrency,
               onPermissionResult = { viewModel.refreshSmsPermissionStatus() },
               onScanClick = {
                 viewModel.scanSmsInbox { count ->
@@ -312,6 +316,9 @@ fun LedgerlyApp(
               onToggleHideBalanceByDefault = { hide ->
                 viewModel.setHideBalanceByDefault(hide)
               },
+              onSelectCurrency = { currency ->
+                viewModel.updateCurrency(currency, String.format(currencyToastTemplate, currency.shortLabel()))
+              },
               onLockApplication = {
                 isUnlocked = false
                 viewModel.showToast(toastAppLocked)
@@ -327,6 +334,7 @@ fun LedgerlyApp(
           composable(LedgerlyRoutes.ROUTE_ADD_EDIT_TRANSACTION) {
             AddEditTransactionScreen(
               draft = draft,
+              currency = activeCurrency,
               onSwitchMode = { mode -> viewModel.switchDraftMode(mode) },
               onSave = { mode, txId, smsId, type, name, amount, date, time, note, toast ->
                 viewModel.saveTransactionFromForm(

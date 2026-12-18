@@ -65,6 +65,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.local.ResendApiKeyStore
 import com.example.ui.auth.onGoogleSignInClicked
+import com.example.ui.components.ledgerlyOutlinedTextFieldColors
+import com.example.ui.components.ledgerlySupportingText
 
 @Composable
 fun GoogleAuthScreen(
@@ -83,7 +85,10 @@ fun GoogleAuthScreen(
   var expandResendSetup by remember { mutableStateOf(false) }
   var resendKeyInput by remember(storedResendKey) { mutableStateOf(storedResendKey) }
   var showResendKey by remember { mutableStateOf(false) }
+  var resendKeyError by remember { mutableStateOf<String?>(null) }
   var keySavedNotice by remember { mutableStateOf(false) }
+  val resendKeyEmptyError = stringResource(R.string.resend_key_empty_error)
+  val resendHelperText = stringResource(R.string.resend_key_helper)
 
   Box(
     modifier = modifier
@@ -239,10 +244,16 @@ fun GoogleAuthScreen(
                   value = resendKeyInput,
                   onValueChange = {
                     resendKeyInput = it
+                    resendKeyError = null
                     keySavedNotice = false
                   },
                   label = { Text(stringResource(R.string.resend_key_label)) },
                   placeholder = { Text(stringResource(R.string.resend_key_placeholder)) },
+                  isError = resendKeyError != null,
+                  supportingText = ledgerlySupportingText(
+                    errorMessage = resendKeyError,
+                    helperText = resendHelperText,
+                  ),
                   singleLine = true,
                   visualTransformation = if (showResendKey) {
                     VisualTransformation.None
@@ -261,20 +272,12 @@ fun GoogleAuthScreen(
                   },
                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                   shape = MaterialTheme.shapes.medium,
-                  colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                  colors = ledgerlyOutlinedTextFieldColors(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                   ),
                   modifier = Modifier
                     .fillMaxWidth()
                     .testTag("setup_resend_key_input"),
-                )
-                Text(
-                  text = stringResource(R.string.resend_key_helper),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(
                   modifier = Modifier.fillMaxWidth(),
@@ -285,6 +288,7 @@ fun GoogleAuthScreen(
                       onClick = {
                         resendApiKeyStore.clearApiKey()
                         resendKeyInput = ""
+                        resendKeyError = null
                         keySavedNotice = false
                       },
                       modifier = Modifier.testTag("setup_resend_key_clear"),
@@ -295,12 +299,15 @@ fun GoogleAuthScreen(
                   TextButton(
                     onClick = {
                       val trimmed = resendKeyInput.trim()
-                      if (trimmed.isNotEmpty()) {
+                      if (!ResendApiKeyStore.isUsableKey(trimmed)) {
+                        resendKeyError = resendKeyEmptyError
+                        keySavedNotice = false
+                      } else {
+                        resendKeyError = null
                         resendApiKeyStore.setApiKey(trimmed)
                         keySavedNotice = true
                       }
                     },
-                    enabled = resendKeyInput.trim().isNotEmpty(),
                     modifier = Modifier.testTag("setup_resend_key_save"),
                   ) {
                     Text(stringResource(R.string.resend_key_save_btn))

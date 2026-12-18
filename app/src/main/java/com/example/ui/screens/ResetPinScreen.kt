@@ -53,6 +53,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.components.ledgerlyOutlinedTextFieldColors
+import com.example.ui.components.ledgerlySupportingText
 import com.example.ui.theme.LedgerlyTheme
 import com.example.ui.theme.SourceCodeProFontFamily
 import kotlinx.coroutines.delay
@@ -72,7 +74,9 @@ fun ResetPinScreen(
   var showNew by remember { mutableStateOf(false) }
   var showConfirm by remember { mutableStateOf(false) }
 
-  var errorMessage by remember { mutableStateOf<String?>(null) }
+  var currPinError by remember { mutableStateOf<String?>(null) }
+  var newPinError by remember { mutableStateOf<String?>(null) }
+  var confirmPinError by remember { mutableStateOf<String?>(null) }
   var isSuccess by remember { mutableStateOf(false) }
 
   val currFormatError = stringResource(R.string.reset_curr_pin_format_error)
@@ -88,14 +92,16 @@ fun ResetPinScreen(
   }
 
   fun submit() {
-    errorMessage = null
+    currPinError = null
+    newPinError = null
+    confirmPinError = null
     isSuccess = false
 
     when {
-      !currentPin.matches(Regex("^\\d{4,6}$")) -> errorMessage = currFormatError
-      !onVerifyCurrentPin(currentPin) -> errorMessage = currWrongError
-      !newPin.matches(Regex("^\\d{4,6}$")) -> errorMessage = newFormatError
-      newPin != confirmNewPin -> errorMessage = mismatchError
+      !currentPin.matches(Regex("^\\d{4,6}$")) -> currPinError = currFormatError
+      !onVerifyCurrentPin(currentPin) -> currPinError = currWrongError
+      !newPin.matches(Regex("^\\d{4,6}$")) -> newPinError = newFormatError
+      newPin != confirmNewPin -> confirmPinError = mismatchError
       else -> {
         onUpdatePin(newPin)
         isSuccess = true
@@ -172,8 +178,9 @@ fun ResetPinScreen(
             value = currentPin,
             onValueChange = {
               currentPin = it.filter(Char::isDigit).take(6)
-              errorMessage = null
+              currPinError = null
             },
+            errorText = currPinError,
             visible = showCurrent,
             onToggleVisibility = { showCurrent = !showCurrent },
             testTag = "curr_pin_input",
@@ -185,8 +192,10 @@ fun ResetPinScreen(
             value = newPin,
             onValueChange = {
               newPin = it.filter(Char::isDigit).take(6)
-              errorMessage = null
+              newPinError = null
+              confirmPinError = null
             },
+            errorText = newPinError,
             visible = showNew,
             onToggleVisibility = { showNew = !showNew },
             testTag = "new_pin_input",
@@ -198,37 +207,13 @@ fun ResetPinScreen(
             value = confirmNewPin,
             onValueChange = {
               confirmNewPin = it.filter(Char::isDigit).take(6)
-              errorMessage = null
+              confirmPinError = null
             },
+            errorText = confirmPinError,
             visible = showConfirm,
             onToggleVisibility = { showConfirm = !showConfirm },
             testTag = "confirm_new_pin_input",
           )
-
-          AnimatedVisibility(visible = errorMessage != null) {
-            Surface(
-              shape = MaterialTheme.shapes.large,
-              color = MaterialTheme.colorScheme.errorContainer,
-              contentColor = MaterialTheme.colorScheme.onErrorContainer,
-              modifier = Modifier.fillMaxWidth(),
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Icon(
-                  imageVector = Icons.Filled.Error,
-                  contentDescription = null,
-                  modifier = Modifier.size(18.dp),
-                )
-                Text(
-                  text = errorMessage.orEmpty(),
-                  style = MaterialTheme.typography.bodySmall,
-                )
-              }
-            }
-          }
 
           AnimatedVisibility(visible = isSuccess) {
             val ledgerColors = LedgerlyTheme.colors
@@ -287,6 +272,7 @@ private fun PinEntryField(
   placeholder: String,
   value: String,
   onValueChange: (String) -> Unit,
+  errorText: String?,
   visible: Boolean,
   onToggleVisibility: () -> Unit,
   testTag: String,
@@ -301,6 +287,8 @@ private fun PinEntryField(
       value = value,
       onValueChange = onValueChange,
       placeholder = { Text(placeholder) },
+      isError = errorText != null,
+      supportingText = ledgerlySupportingText(errorMessage = errorText),
       singleLine = true,
       textStyle = MaterialTheme.typography.bodyLarge.copy(
         fontFamily = SourceCodeProFontFamily,
@@ -319,12 +307,7 @@ private fun PinEntryField(
         }
       },
       shape = MaterialTheme.shapes.medium,
-      colors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = Color.Transparent,
-      ),
+      colors = ledgerlyOutlinedTextFieldColors(),
       modifier = Modifier
         .fillMaxWidth()
         .testTag(testTag),

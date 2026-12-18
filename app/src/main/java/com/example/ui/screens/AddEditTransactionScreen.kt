@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,8 +59,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.local.AppCurrency
 import com.example.data.local.TransactionType
 import com.example.ui.components.TransactionTypeSegmentedControl
+import com.example.ui.components.ledgerlyOutlinedTextFieldColors
+import com.example.ui.components.ledgerlySupportingText
 import com.example.ui.viewmodel.TransactionDraft
 import com.example.ui.viewmodel.TransactionFormMode
 import java.util.Locale
@@ -68,6 +72,7 @@ import java.util.Locale
 @Composable
 fun AddEditTransactionScreen(
   draft: TransactionDraft,
+  currency: AppCurrency,
   onSwitchMode: (TransactionFormMode) -> Unit,
   onSave: (
     mode: TransactionFormMode,
@@ -91,10 +96,16 @@ fun AddEditTransactionScreen(
   var dateText by remember(draft) { mutableStateOf(draft.date) }
   var timeText by remember(draft) { mutableStateOf(draft.time) }
   var noteText by remember(draft) { mutableStateOf(draft.note) }
-  var showValidationError by remember(draft) { mutableStateOf(false) }
+  var amountError by remember(draft) { mutableStateOf<String?>(null) }
+  var nameError by remember(draft) { mutableStateOf<String?>(null) }
+  var noteError by remember(draft) { mutableStateOf<String?>(null) }
 
   var showDatePicker by remember { mutableStateOf(false) }
   var showTimePicker by remember { mutableStateOf(false) }
+
+  val invalidAmountMsg = stringResource(R.string.amount_error_invalid)
+  val emptyNameMsg = stringResource(R.string.tx_name_error_empty)
+  val noteTooLongMsg = stringResource(R.string.tx_note_error_too_long)
 
   val titleRes = when (draft.mode) {
     TransactionFormMode.CREATE -> R.string.add_transaction_title
@@ -248,27 +259,36 @@ fun AddEditTransactionScreen(
             val filtered = input.filter { it.isDigit() || it == '.' }
             if (filtered.count { it == '.' } <= 1) {
               amountText = filtered
-              showValidationError = false
+              amountError = null
             }
           },
           placeholder = { Text("0.00") },
           prefix = {
             Text(
-              text = stringResource(R.string.rupee_symbol) + " ",
+              text = currency.symbol.trim() + " ",
               style = MaterialTheme.typography.headlineMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+          },
+          isError = amountError != null,
+          supportingText = ledgerlySupportingText(errorMessage = amountError),
+          trailingIcon = if (amountError != null) {
+            {
+              Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp),
+              )
+            }
+          } else {
+            null
           },
           textStyle = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           shape = MaterialTheme.shapes.large,
-          colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = Color.Transparent,
-          ),
+          colors = ledgerlyOutlinedTextFieldColors(),
           modifier = Modifier
             .fillMaxWidth()
             .testTag("tx_amount_input"),
@@ -286,17 +306,26 @@ fun AddEditTransactionScreen(
           value = nameText,
           onValueChange = {
             nameText = it
-            showValidationError = false
+            nameError = null
           },
           placeholder = { Text(stringResource(R.string.transaction_name_placeholder)) },
+          isError = nameError != null,
+          supportingText = ledgerlySupportingText(errorMessage = nameError),
+          trailingIcon = if (nameError != null) {
+            {
+              Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp),
+              )
+            }
+          } else {
+            null
+          },
           singleLine = true,
           shape = MaterialTheme.shapes.large,
-          colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = Color.Transparent,
-          ),
+          colors = ledgerlyOutlinedTextFieldColors(),
           modifier = Modifier
             .fillMaxWidth()
             .testTag("tx_name_input"),
@@ -394,28 +423,32 @@ fun AddEditTransactionScreen(
         )
         OutlinedTextField(
           value = noteText,
-          onValueChange = { noteText = it },
+          onValueChange = {
+            noteText = it
+            noteError = if (it.trim().length > 300) noteTooLongMsg else null
+          },
           placeholder = { Text(stringResource(R.string.note_placeholder)) },
+          isError = noteError != null,
+          supportingText = ledgerlySupportingText(errorMessage = noteError),
+          trailingIcon = if (noteError != null) {
+            {
+              Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp),
+              )
+            }
+          } else {
+            null
+          },
           minLines = 3,
           maxLines = 4,
           shape = MaterialTheme.shapes.large,
-          colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = Color.Transparent,
-          ),
+          colors = ledgerlyOutlinedTextFieldColors(),
           modifier = Modifier
             .fillMaxWidth()
             .testTag("tx_note_input"),
-        )
-      }
-
-      AnimatedVisibility(visible = showValidationError) {
-        Text(
-          text = stringResource(R.string.tx_form_error),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.error,
         )
       }
 
@@ -458,9 +491,16 @@ fun AddEditTransactionScreen(
               onClick = {
                 val trimmedName = nameText.trim()
                 val parsedAmount = amountText.toDoubleOrNull()
-                if (trimmedName.isEmpty() || parsedAmount == null || parsedAmount <= 0.0) {
-                  showValidationError = true
-                } else {
+                val trimmedNote = noteText.trim()
+                val nextAmountError = if (parsedAmount == null || parsedAmount <= 0.0) invalidAmountMsg else null
+                val nextNameError = if (trimmedName.isEmpty()) emptyNameMsg else null
+                val nextNoteError = if (trimmedNote.length > 300) noteTooLongMsg else null
+
+                amountError = nextAmountError
+                nameError = nextNameError
+                noteError = nextNoteError
+
+                if (nextAmountError == null && nextNameError == null && nextNoteError == null && parsedAmount != null) {
                   onSave(
                     draft.mode,
                     draft.transactionId,
@@ -470,7 +510,7 @@ fun AddEditTransactionScreen(
                     parsedAmount,
                     dateText,
                     timeText,
-                    noteText.trim(),
+                    trimmedNote,
                     toastSuccessText,
                   )
                   onBack()

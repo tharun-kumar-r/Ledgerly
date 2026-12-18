@@ -74,6 +74,9 @@
     <string name="note_optional_label">Note (Optional)</string>
     <string name="note_placeholder">Add a short note or reference</string>
     <string name="tx_form_error">Please enter a valid transaction name and amount.</string>
+    <string name="amount_error_invalid">Enter a valid amount greater than 0.</string>
+    <string name="tx_name_error_empty">Please enter a transaction name.</string>
+    <string name="tx_note_error_too_long">Note cannot exceed 300 characters.</string>
     <string name="save_transaction_btn">Save Transaction</string>
     <string name="update_transaction_btn">Update Transaction</string>
     <string name="save_and_confirm_btn">Save and Confirm</string>
@@ -112,10 +115,13 @@
     <string name="security_heading">Security</string>
     <string name="change_or_reset_pin">Change or Reset PIN</string>
     <string name="hide_balance_by_default">Hide Balance by Default</string>
-    <string name="hide_balance_subtitle">Mask ₹ amount when opening Home</string>
+    <string name="hide_balance_subtitle">Mask balance amount when opening Home</string>
     <string name="preferences_heading">Preferences</string>
     <string name="currency_label">Currency</string>
     <string name="currency_inr">INR (₹)</string>
+    <string name="select_currency_title">Select Currency</string>
+    <string name="select_currency_subtitle">Choose how amounts are displayed across your ledger and exports</string>
+    <string name="toast_currency_updated">Currency updated to %1$s</string>
     <string name="sms_read_permission_label">SMS Read Permission</string>
     <string name="sms_read_permission_subtitle">Used only to detect bank alerts</string>
     <string name="permission_granted">Granted</string>

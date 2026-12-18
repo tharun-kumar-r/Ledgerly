@@ -14,6 +14,7 @@ object ExcelWorkbookGenerator {
     accountHolderName: String,
     periodLabel: String,
     transactions: List<TransactionEntity>,
+    currencyCode: String = "INR",
   ): ByteArray {
     val totalCredit = transactions
       .filter { TransactionType.fromString(it.type) == TransactionType.CREDIT }
@@ -26,6 +27,7 @@ object ExcelWorkbookGenerator {
     val sheetXml = buildSheetXml(
       accountHolderName = accountHolderName,
       periodLabel = periodLabel,
+      currencyCode = currencyCode,
       totalCredit = totalCredit,
       totalDebit = totalDebit,
       netBalance = netBalance,
@@ -53,6 +55,7 @@ object ExcelWorkbookGenerator {
   private fun buildSheetXml(
     accountHolderName: String,
     periodLabel: String,
+    currencyCode: String,
     totalCredit: Double,
     totalDebit: Double,
     netBalance: Double,
@@ -84,7 +87,8 @@ object ExcelWorkbookGenerator {
     sb.append(inlineStringCell("A2", "Account Holder", style = 1))
     sb.append(inlineStringCell("B2", accountHolderName))
     sb.append(inlineStringCell("C2", "Period: $periodLabel"))
-    sb.append(inlineStringCell("D2", "Generated: ${Formatters.todayDateString()}"))
+    sb.append(inlineStringCell("D2", "Currency: $currencyCode"))
+    sb.append(inlineStringCell("E2", "Generated: ${Formatters.todayDateString()}"))
     sb.append("</row>\n")
 
     // Row 3: Summary
@@ -103,7 +107,7 @@ object ExcelWorkbookGenerator {
     sb.append(inlineStringCell("B5", "Time", style = 2))
     sb.append(inlineStringCell("C5", "Transaction Name", style = 2))
     sb.append(inlineStringCell("D5", "Type", style = 2))
-    sb.append(inlineStringCell("E5", "Amount (INR)", style = 2))
+    sb.append(inlineStringCell("E5", "Amount ($currencyCode)", style = 2))
     sb.append(inlineStringCell("F5", "Note", style = 2))
     sb.append("</row>\n")
 

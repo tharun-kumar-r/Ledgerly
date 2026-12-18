@@ -30,16 +30,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.local.AppCurrency
 import com.example.data.local.SmsMessageEntity
 import com.example.data.local.TransactionType
 import com.example.ui.theme.LedgerlyTheme
@@ -49,6 +52,7 @@ import com.example.util.Formatters
 @Composable
 fun ImportSmsScreen(
   pendingSms: List<SmsMessageEntity>,
+  currency: AppCurrency,
   hasReadSmsPermission: Boolean,
   onPermissionResult: (Boolean) -> Unit,
   onScanClick: () -> Unit,
@@ -287,7 +291,7 @@ fun ImportSmsScreen(
                 }
 
                 Text(
-                  text = Formatters.formatSignedInr(sms.amount, isCredit = isCredit),
+                  text = Formatters.formatSignedCurrency(sms.amount, isCredit = isCredit, currency = currency),
                   style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                   color = amountColor,
                 )
@@ -307,69 +311,69 @@ fun ImportSmsScreen(
                 )
               }
 
-              // 3-Button Footer: Ignore | Edit | Confirm
+              // 3-Button Footer: compact & right-aligned (Ignore | Edit | Confirm)
               Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
               ) {
-                Surface(
+                SmsCardActionButton(
+                  label = stringResource(R.string.sms_ignore_btn),
+                  containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                  contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                  testTag = "sms_ignore_${sms.id}",
                   onClick = { onIgnoreSms(sms) },
-                  shape = MaterialTheme.shapes.medium,
-                  color = MaterialTheme.colorScheme.surfaceContainerLow,
-                  modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .testTag("sms_ignore_${sms.id}"),
-                ) {
-                  Box(contentAlignment = Alignment.Center) {
-                    Text(
-                      text = stringResource(R.string.sms_ignore_btn),
-                      style = MaterialTheme.typography.labelMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                  }
-                }
-
-                Surface(
+                )
+                SmsCardActionButton(
+                  label = stringResource(R.string.sms_edit_btn),
+                  containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                  contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                  testTag = "sms_edit_${sms.id}",
                   onClick = { onEditSms(sms) },
-                  shape = MaterialTheme.shapes.medium,
-                  color = MaterialTheme.colorScheme.secondaryContainer,
-                  modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .testTag("sms_edit_${sms.id}"),
-                ) {
-                  Box(contentAlignment = Alignment.Center) {
-                    Text(
-                      text = stringResource(R.string.sms_edit_btn),
-                      style = MaterialTheme.typography.labelMedium,
-                      color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                  }
-                }
-
-                Surface(
+                )
+                SmsCardActionButton(
+                  label = stringResource(R.string.sms_confirm_btn),
+                  containerColor = MaterialTheme.colorScheme.primary,
+                  contentColor = MaterialTheme.colorScheme.onPrimary,
+                  testTag = "sms_confirm_${sms.id}",
                   onClick = { onConfirmSms(sms) },
-                  shape = MaterialTheme.shapes.medium,
-                  color = MaterialTheme.colorScheme.primary,
-                  modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .testTag("sms_confirm_${sms.id}"),
-                ) {
-                  Box(contentAlignment = Alignment.Center) {
-                    Text(
-                      text = stringResource(R.string.sms_confirm_btn),
-                      style = MaterialTheme.typography.labelMedium,
-                      color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                  }
-                }
+                )
               }
             }
           }
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun SmsCardActionButton(
+  label: String,
+  containerColor: Color,
+  contentColor: Color,
+  testTag: String,
+  onClick: () -> Unit,
+) {
+  Box(
+    modifier = Modifier
+      .minimumInteractiveComponentSize()
+      .clip(CircleShape)
+      .clickable(onClick = onClick)
+      .testTag(testTag),
+    contentAlignment = Alignment.Center,
+  ) {
+    Surface(
+      shape = CircleShape,
+      color = containerColor,
+      contentColor = contentColor,
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+      )
     }
   }
 }

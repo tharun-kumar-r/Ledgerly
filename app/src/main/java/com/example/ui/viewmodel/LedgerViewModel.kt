@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.export.ExcelWorkbookGenerator
 import com.example.data.export.ResendEmailService
+import com.example.data.local.AppCurrency
 import com.example.data.local.PinHasher
 import com.example.data.local.ResendApiKeyStore
 import com.example.data.local.SmsMessageEntity
@@ -62,6 +63,7 @@ data class TransactionDraft(
 
 data class DashboardUiState(
   val userProfile: UserProfileState = UserProfileState(),
+  val currency: AppCurrency = AppCurrency.INR,
   val totalBalance: Double = 0.0,
   val isBalanceVisible: Boolean = true,
   val periodFilter: DashboardPeriodFilter = DashboardPeriodFilter.THIS_MONTH,
@@ -76,6 +78,7 @@ data class DashboardUiState(
 )
 
 data class TransactionsUiState(
+  val currency: AppCurrency = AppCurrency.INR,
   val periodFilter: TransactionsPeriodFilter = TransactionsPeriodFilter.THIS_MONTH,
   val customStartDate: String = "",
   val customEndDate: String = "",
@@ -193,6 +196,7 @@ class LedgerViewModel(
 
     DashboardUiState(
       userProfile = profile,
+      currency = AppCurrency.fromCode(profile.currencyCode),
       totalBalance = totalBalance,
       isBalanceVisible = balanceVisible,
       periodFilter = filter,
@@ -208,11 +212,12 @@ class LedgerViewModel(
   }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), DashboardUiState())
 
   val transactionsUiState: StateFlow<TransactionsUiState> = combine(
+    userProfile,
     allTransactions,
     _transactionsFilter,
     _transactionsCustomStart,
     _transactionsCustomEnd,
-  ) { txs, filter, customStart, customEnd ->
+  ) { profile, txs, filter, customStart, customEnd ->
     val currentMonth = Formatters.currentMonthPrefix()
     val previousMonth = Formatters.previousMonthPrefix()
     val today = Formatters.todayDateString()
@@ -260,6 +265,7 @@ class LedgerViewModel(
 
     val grouped = filtered.groupBy { it.date }
     TransactionsUiState(
+      currency = AppCurrency.fromCode(profile.currencyCode),
       periodFilter = filter,
       customStartDate = customStart,
       customEndDate = customEnd,
@@ -550,6 +556,18 @@ class LedgerViewModel(
     }
   }
 
+  fun updateCurrency(currency: AppCurrency, toastText: String) {
+    viewModelScope.launch {
+      repository.updateCurrency(currency.code).fold(
+        onSuccess = {
+          showToast(toastText)
+          pushChangesToDriveInBackground()
+        },
+        onFailure = { err -> showToast(err.localizedMessage ?: "Failed to update currency") },
+      )
+    }
+  }
+
   fun saveResendApiKey(apiKey: String, toastText: String) {
     resendApiKeyStore.setApiKey(apiKey)
     showToast(toastText)
@@ -579,10 +597,12 @@ class LedgerViewModel(
     } else {
       transactionsUiState.value.periodFilter.label
     }
+    val currency = AppCurrency.fromCode(userProfile.value.currencyCode)
     val bytes = ExcelWorkbookGenerator.generateTransactionsXlsx(
       accountHolderName = userProfile.value.fullName,
       periodLabel = periodLabel,
       transactions = txs,
+      currencyCode = currency.code,
     )
     val scopeTag = if (includeAll) "All" else transactionsUiState.value.periodFilter.name.lowercase()
     val fileName = "Ledgerly_${scopeTag}_${Formatters.todayDateString()}.xlsx"
@@ -604,6 +624,7 @@ class LedgerViewModel(
       } else {
         transactionsUiState.value.periodFilter.label
       }
+      val currency = AppCurrency.fromCode(userProfile.value.currencyCode)
       val (fileName, bytes) = withContext(Dispatchers.Default) {
         buildExportReport(includeAll)
       }
@@ -615,6 +636,7 @@ class LedgerViewModel(
         xlsxBytes = bytes,
         fileName = fileName,
         apiKeyOverride = resendApiKeyStore.getApiKey(),
+        currency = currency,
       )
       _emailSendState.value = result.fold(
         onSuccess = {

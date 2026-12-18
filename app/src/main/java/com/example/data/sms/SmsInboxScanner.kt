@@ -66,7 +66,10 @@ class SmsInboxScanner(private val context: Context) {
     // Ignore OTP or promotional messages
     if ("otp" in lower && "debited" !in lower && "credited" !in lower) return null
 
-    val amountRegex = Regex("""(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)""", RegexOption.IGNORE_CASE)
+    val amountRegex = Regex(
+      """(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£|aed|sgd|s\$|aud|a\$|cad|c\$|jpy|¥)\s*([\d,]+(?:\.\d{1,2})?)""",
+      RegexOption.IGNORE_CASE,
+    )
     val match = amountRegex.find(body) ?: return null
     val amountValue = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
     if (amountValue <= 0.0) return null

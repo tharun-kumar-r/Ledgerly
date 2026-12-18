@@ -190,9 +190,10 @@ fun HomeDashboardScreen(
       item {
         val isPositive = uiState.totalBalance >= 0.0
         val balanceString = if (uiState.isBalanceVisible) {
-          (if (uiState.totalBalance < 0) "-" else "") + Formatters.formatInr(uiState.totalBalance)
+          (if (uiState.totalBalance < 0) "-" else "") +
+            Formatters.formatCurrency(uiState.totalBalance, uiState.currency)
         } else {
-          stringResource(R.string.balance_masked)
+          Formatters.maskedBalance(uiState.currency)
         }
 
         Surface(
@@ -477,9 +478,9 @@ fun HomeDashboardScreen(
                 dotColor = ledgerColors.credit,
                 label = stringResource(R.string.earned_label),
                 amountText = if (showEarnedSummary) {
-                  "+" + Formatters.formatInr(uiState.earnedAmount)
+                  "+" + Formatters.formatCurrency(uiState.earnedAmount, uiState.currency)
                 } else {
-                  stringResource(R.string.balance_masked)
+                  Formatters.maskedBalance(uiState.currency)
                 },
                 amountColor = ledgerColors.credit,
                 percent = uiState.earnedPercent,
@@ -492,7 +493,7 @@ fun HomeDashboardScreen(
               FinancialProgressBarRow(
                 dotColor = ledgerColors.debit,
                 label = stringResource(R.string.spent_label),
-                amountText = "-" + Formatters.formatInr(uiState.spentAmount),
+                amountText = "-" + Formatters.formatCurrency(uiState.spentAmount, uiState.currency),
                 amountColor = ledgerColors.debit,
                 percent = uiState.spentPercent,
                 barColor = ledgerColors.debit,
@@ -546,6 +547,7 @@ fun HomeDashboardScreen(
                   TransactionRow(
                     transaction = tx,
                     subtitle = "${tx.date} · ${tx.time}",
+                    currency = uiState.currency,
                     onEditClick = { onEditTransactionClick(tx) },
                   )
                   if (index < uiState.recentTransactions.lastIndex) {

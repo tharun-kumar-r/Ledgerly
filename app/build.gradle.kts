@@ -13,7 +13,7 @@ android {
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.ledgerly.vxqmrk"
+    applicationId = "com.teraglob.ledgerly"
     minSdk = 24
     targetSdk = 37
     versionCode = 1

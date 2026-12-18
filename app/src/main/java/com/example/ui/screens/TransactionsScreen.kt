@@ -40,9 +40,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.TransactionEntity
@@ -204,23 +208,26 @@ fun TransactionsScreen(
             color = MaterialTheme.colorScheme.onSurface,
           )
 
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+          UniformTwoByTwoGrid(
+            spacing = 10.dp,
+            minCardHeight = 136.dp,
           ) {
-            // Current Month Credit
+            // 1. Current Month Credit
             Surface(
-              modifier = Modifier.weight(1f),
+              modifier = Modifier.testTag("card_this_month_credit"),
               shape = MaterialTheme.shapes.extraLarge,
               color = MaterialTheme.colorScheme.surfaceContainerLowest,
               border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
               Column(
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                  .fillMaxSize()
+                  .padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
               ) {
                 Row(
-                  modifier = Modifier.fillMaxWidth(),
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -228,6 +235,8 @@ fun TransactionsScreen(
                     text = stringResource(R.string.this_month_credit),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                   )
                   IconButton(
@@ -246,86 +255,105 @@ fun TransactionsScreen(
                 }
                 Text(
                   text = if (showThisMonthCredit) {
-                    "+" + Formatters.formatInr(uiState.thisMonthCredit)
+                    "+" + Formatters.formatCurrency(uiState.thisMonthCredit, uiState.currency)
                   } else {
-                    stringResource(R.string.balance_masked)
+                    Formatters.maskedBalance(uiState.currency)
                   },
                   style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                   color = ledgerColors.credit,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
                   modifier = Modifier
                     .padding(end = 12.dp)
                     .testTag("value_this_month_credit"),
                 )
+                Spacer(modifier = Modifier.weight(1f))
                 val deltaText = (if (uiState.creditDeltaPercent >= 0) "+" else "") + uiState.creditDeltaPercent
                 Surface(
                   shape = CircleShape,
                   color = ledgerColors.creditContainer,
                   contentColor = ledgerColors.onCreditContainer,
-                  modifier = Modifier.padding(top = 2.dp, end = 12.dp),
+                  modifier = Modifier.padding(top = 6.dp, end = 12.dp),
                 ) {
                   Text(
                     text = stringResource(R.string.delta_vs_last_mo, deltaText),
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                   )
                 }
               }
             }
 
-            // Current Month Debit (Spend — always visible, no eye icon)
+            // 2. Current Month Debit (Spend — always visible, no eye icon)
             Surface(
-              modifier = Modifier.weight(1f),
+              modifier = Modifier.testTag("card_this_month_debit"),
               shape = MaterialTheme.shapes.extraLarge,
               color = MaterialTheme.colorScheme.surfaceContainerLowest,
               border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
               Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                  .fillMaxSize()
+                  .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
               ) {
+                Row(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Text(
+                    text = stringResource(R.string.this_month_debit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
                 Text(
-                  text = stringResource(R.string.this_month_debit),
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                  text = "-" + Formatters.formatInr(uiState.thisMonthDebit),
+                  text = "-" + Formatters.formatCurrency(uiState.thisMonthDebit, uiState.currency),
                   style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                   color = ledgerColors.debit,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
                   modifier = Modifier.testTag("value_this_month_debit"),
                 )
+                Spacer(modifier = Modifier.weight(1f))
                 val deltaText = (if (uiState.debitDeltaPercent >= 0) "+" else "") + uiState.debitDeltaPercent
                 Surface(
                   shape = CircleShape,
                   color = ledgerColors.debitContainer,
                   contentColor = ledgerColors.onDebitContainer,
+                  modifier = Modifier.padding(top = 6.dp),
                 ) {
                   Text(
                     text = stringResource(R.string.delta_vs_last_mo, deltaText),
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                   )
                 }
               }
             }
-          }
 
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            // Last Month Credit
+            // 3. Last Month Credit
             Surface(
-              modifier = Modifier.weight(1f),
+              modifier = Modifier.testTag("card_last_month_credit"),
               shape = MaterialTheme.shapes.extraLarge,
               color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
               Column(
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier
+                  .fillMaxSize()
+                  .padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
               ) {
                 Row(
-                  modifier = Modifier.fillMaxWidth(),
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -333,6 +361,8 @@ fun TransactionsScreen(
                     text = stringResource(R.string.last_month_credit),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                   )
                   IconButton(
@@ -351,40 +381,56 @@ fun TransactionsScreen(
                 }
                 Text(
                   text = if (showLastMonthCredit) {
-                    "+" + Formatters.formatInr(uiState.lastMonthCredit)
+                    "+" + Formatters.formatCurrency(uiState.lastMonthCredit, uiState.currency)
                   } else {
-                    stringResource(R.string.balance_masked)
+                    Formatters.maskedBalance(uiState.currency)
                   },
-                  style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                  style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                   color = MaterialTheme.colorScheme.onSurface,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
                   modifier = Modifier
                     .padding(end = 12.dp)
                     .testTag("value_last_month_credit"),
                 )
+                Spacer(modifier = Modifier.weight(1f))
               }
             }
 
-            // Last Month Debit (always visible, no eye icon)
+            // 4. Last Month Debit (always visible, no eye icon)
             Surface(
-              modifier = Modifier.weight(1f),
+              modifier = Modifier.testTag("card_last_month_debit"),
               shape = MaterialTheme.shapes.extraLarge,
               color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
               Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                  .fillMaxSize()
+                  .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
               ) {
+                Row(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Text(
+                    text = stringResource(R.string.last_month_debit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
                 Text(
-                  text = stringResource(R.string.last_month_debit),
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                  text = "-" + Formatters.formatInr(uiState.lastMonthDebit),
-                  style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                  text = "-" + Formatters.formatCurrency(uiState.lastMonthDebit, uiState.currency),
+                  style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                   color = MaterialTheme.colorScheme.onSurface,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
                   modifier = Modifier.testTag("value_last_month_debit"),
                 )
+                Spacer(modifier = Modifier.weight(1f))
               }
             }
           }
@@ -480,6 +526,7 @@ fun TransactionsScreen(
                         TransactionRow(
                           transaction = tx,
                           subtitle = "$noteOrType · ${tx.time}",
+                          currency = uiState.currency,
                           onEditClick = { onEditTransactionClick(tx) },
                         )
                         if (index < entries.lastIndex) {
@@ -515,5 +562,41 @@ fun TransactionsScreen(
       },
       onDismiss = { pickingEnd = false },
     )
+  }
+}
+
+@Composable
+private fun UniformTwoByTwoGrid(
+  spacing: Dp = 10.dp,
+  minCardHeight: Dp = 136.dp,
+  modifier: Modifier = Modifier,
+  content: @Composable () -> Unit,
+) {
+  Layout(
+    content = content,
+    modifier = modifier.fillMaxWidth(),
+  ) { measurables, constraints ->
+    val gapPx = spacing.roundToPx()
+    val totalWidth = constraints.maxWidth
+    val colWidth = ((totalWidth - gapPx) / 2).coerceAtLeast(0)
+    val minHeightPx = minCardHeight.roundToPx()
+    val cardHeight = maxOf(
+      minHeightPx,
+      measurables.maxOfOrNull { it.maxIntrinsicHeight(colWidth) } ?: minHeightPx,
+    )
+    val itemConstraints = Constraints.fixed(width = colWidth, height = cardHeight)
+    val placeables = measurables.map { it.measure(itemConstraints) }
+    val rows = (placeables.size + 1) / 2
+    val totalHeight = if (rows == 0) 0 else rows * cardHeight + (rows - 1) * gapPx
+    layout(width = totalWidth, height = totalHeight) {
+      placeables.forEachIndexed { index, placeable ->
+        val row = index / 2
+        val col = index % 2
+        placeable.placeRelative(
+          x = col * (colWidth + gapPx),
+          y = row * (cardHeight + gapPx),
+        )
+      }
+    }
   }
 }

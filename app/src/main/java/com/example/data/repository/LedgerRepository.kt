@@ -1,5 +1,6 @@
 package com.example.data.repository
 
+import com.example.data.local.AppCurrency
 import com.example.data.local.LocalVaultStore
 import com.example.data.local.PinHasher
 import com.example.data.local.SmsMessageEntity
@@ -408,6 +409,27 @@ class LedgerRepository(
         vault.copy(
           profile = vault.profile.copy(
             hideBalanceByDefault = hide,
+            updatedAt = now,
+          ),
+          vaultUpdatedAtMillis = now,
+        )
+      }
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Result.failure(e)
+    }
+  }
+
+  suspend fun updateCurrency(currencyCode: String): Result<Unit> {
+    return try {
+      val resolved = AppCurrency.fromCode(currencyCode)
+      val now = System.currentTimeMillis()
+      mutateVault { vault ->
+        vault.copy(
+          profile = vault.profile.copy(
+            currencyCode = resolved.code,
             updatedAt = now,
           ),
           vaultUpdatedAtMillis = now,

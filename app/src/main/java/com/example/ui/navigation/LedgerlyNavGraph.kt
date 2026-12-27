@@ -1,5 +1,8 @@
 package com.example.ui.navigation
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,6 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -71,9 +78,11 @@ fun LedgerlyApp(
 ) {
   val navController = rememberNavController()
   val navBackStackEntry by navController.currentBackStackEntryAsState()
-  val currentRoute = navBackStackEntry?.destination?.route ?: LedgerlyRoutes.ROUTE_HOME
+  val currentRoute = navBackStackEntry?.destination?.route ?: LedgerlyRoutes.ROUTE_PIN_SIGN_IN
+  val context = LocalContext.current
+  val lifecycleOwner = LocalLifecycleOwner.current
 
-  var isUnlocked by rememberSaveable { mutableStateOf(true) }
+  var isUnlocked by rememberSaveable { mutableStateOf(false) }
   var showExportDialog by rememberSaveable { mutableStateOf(false) }
   var exportDefaultIncludeAll by rememberSaveable { mutableStateOf(false) }
   var showBalancePinDialog by rememberSaveable { mutableStateOf(false) }
@@ -89,7 +98,7 @@ fun LedgerlyApp(
   val emailSendState by viewModel.emailSendState.collectAsStateWithLifecycle()
   val resendApiKey by viewModel.resendApiKey.collectAsStateWithLifecycle()
   val driveSyncStatus by viewModel.driveSyncStatus.collectAsStateWithLifecycle()
-  val needsDriveBanner = driveSyncStatus is DriveSyncStatus.NeedsPermission
+  val needsDriveBanner = isUnlocked && driveSyncStatus is DriveSyncStatus.NeedsPermission
 
   val mainTabsRoutes = setOf(
     LedgerlyRoutes.ROUTE_HOME,
@@ -115,6 +124,37 @@ fun LedgerlyApp(
   val currencyToastTemplate = stringResource(R.string.toast_currency_updated)
   val emailSentTemplate = stringResource(R.string.email_sent_success_template)
   val activeCurrency = AppCurrency.fromCode(userProfile.currencyCode)
+
+  fun lockApplication(showToast: Boolean) {
+    showExportDialog = false
+    showBalancePinDialog = false
+    viewModel.hideBalance()
+    isUnlocked = false
+    if (showToast) {
+      viewModel.showToast(toastAppLocked)
+    }
+    val dest = navController.currentDestination?.route
+    if (dest != LedgerlyRoutes.ROUTE_PIN_SIGN_IN) {
+      navController.navigate(LedgerlyRoutes.ROUTE_PIN_SIGN_IN) {
+        popUpTo(0) { inclusive = true }
+        launchSingleTop = true
+      }
+    }
+  }
+
+  DisposableEffect(lifecycleOwner, context) {
+    val observer = LifecycleEventObserver { _, event ->
+      if (event == Lifecycle.Event.ON_STOP && context.findHostActivity()?.isChangingConfigurations != true) {
+        if (isUnlocked) {
+          lockApplication(showToast = false)
+        }
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
+    onDispose {
+      lifecycleOwner.lifecycle.removeObserver(observer)
+    }
+  }
 
   fun navigateToTab(tab: MainTab) {
     val targetRoute = when (tab) {
@@ -190,7 +230,7 @@ fun LedgerlyApp(
 
         NavHost(
           navController = navController,
-          startDestination = LedgerlyRoutes.ROUTE_HOME,
+          startDestination = LedgerlyRoutes.ROUTE_PIN_SIGN_IN,
           modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
           composable(LedgerlyRoutes.ROUTE_PIN_SIGN_IN) {
@@ -320,11 +360,7 @@ fun LedgerlyApp(
                 viewModel.updateCurrency(currency, String.format(currencyToastTemplate, currency.shortLabel()))
               },
               onLockApplication = {
-                isUnlocked = false
-                viewModel.showToast(toastAppLocked)
-                navController.navigate(LedgerlyRoutes.ROUTE_PIN_SIGN_IN) {
-                  popUpTo(0) { inclusive = true }
-                }
+                lockApplication(showToast = true)
               },
               onSignOutGoogle = onSignOutGoogle,
               modifier = Modifier.padding(top = if (!needsDriveBanner) innerPadding.calculateTopPadding() else 0.dp),
@@ -402,4 +438,10 @@ fun LedgerlyApp(
         .padding(bottom = if (showBottomBar) 96.dp else 0.dp),
     )
   }
+}
+
+private tailrec fun Context?.findHostActivity(): Activity? = when (this) {
+  is Activity -> this
+  is ContextWrapper -> baseContext.findHostActivity()
+  else -> null
 }

@@ -27,5 +27,3 @@ app/google-services.json
 google-services.json
 .android-preview/
 *-debug.log
-promo/
-.aistudio/
